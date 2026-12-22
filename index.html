@@ -512,7 +512,7 @@
       <div class="kpi-card">
         <div class="kpi-head"><span class="kpi-label">Số dư khả dụng</span><span class="text-green">●</span></div>
         <div id="kpiAvailable" class="kpi-val tabular text-green">0 đ</div>
-        <div class="kpi-sub">Vốn + Thu − Chi − Trả nợ + Rút TK</div>
+        <div class="kpi-sub">Vốn + Thu − Chi + Rút TK</div>
       </div>
 
       <div class="kpi-card savings">
@@ -1480,7 +1480,7 @@ function computeTotals(st) {
     totalSavingsRemain += Math.max(0, sTarget - sSaved);
   }
   var initialCapital = Math.round(Number(target.initialCapital) || 0);
-  var cashBalance = initialCapital + totalIncome - totalExpense - totalDebtPaid + totalSavWithdraw;
+  var cashBalance = initialCapital + totalIncome - totalExpense + totalSavWithdraw;
   return {
     initialCapital: initialCapital, totalIncome: totalIncome, totalExpense: totalExpense,
     totalDebtPaid: totalDebtPaid, totalSavDeposit: totalSavDeposit, totalSavWithdraw: totalSavWithdraw,
@@ -1659,9 +1659,10 @@ function parseQuickCommand(raw, targetState) {
   if (!s) return { kind: "empty" };
   var lower = stripAccent(s).toLowerCase();
 
-  // 1. ƯU TIÊN SỐ 1: TRẢ NỢ (PHẢI KIỂM TRA TRƯỚC TẠO NỢ)
+  // 1. ƯU TIÊN SỐ 1: TRẢ NỢ (PHẢI KIỂM TRA TRƯỚC TẠO NỢ, NHƯNG LOẠI TRỪ "NHẬN/ĐƯỢC TRẢ NỢ")
+  var receiveDebtRe = /(^|\s)(nhan tra no|duoc tra no|thu hoi no)\b/;
   var repayRe = /(^|\s)(tra no|dong no|thanh toan no|tra gop)\b/;
-  if (repayRe.test(lower)) {
+  if (!receiveDebtRe.test(lower) && repayRe.test(lower)) {
     var afterRepay = s.replace(/(trả\s*nợ|tra\s*no|đóng\s*nợ|dong\s*no|thanh\s*toán\s*nợ|thanh\s*toan\s*no|trả\s*góp|tra\s*gop)/i, "").trim();
     var p1 = extractMoneyPart(afterRepay);
     var activeDebts = (st.debts || []).filter(function (d) { return d.remaining > 0; }).sort(function (a, b) {
@@ -1713,7 +1714,7 @@ function parseQuickCommand(raw, targetState) {
 
   // 4b. Nhận diện từ khóa thu nhập: được cho, trúng số, lì xì, thưởng, <ai đó> cho tiền...
   if (!isInc) {
-    var directIncRe = /(^|\s)(thu|luong|thuong|thu nhap|ban do|duoc cho|duoc tang|duoc thuong|duoc bieu|duoc li xi|cho tien|trung so|trung ve so|trung thuong|trung giai|trung doc dac|trung de|trung lo|trung qua|li xi|mung tuoi|nhat duoc|luom duoc|hoan tien|back tien|co tuc|hoc bong|tro cap|nhan tien|nhan duoc|nhuan but)\b|^\+/;
+    var directIncRe = /(^|\s)(thu|luong|thuong|thu nhap|ban do|duoc cho|duoc tang|duoc thuong|duoc bieu|duoc li xi|duoc tra no|nhan tra no|thu hoi no|cho tien|trung so|trung ve so|trung thuong|trung giai|trung doc dac|trung de|trung lo|trung qua|li xi|mung tuoi|nhat duoc|luom duoc|hoan tien|back tien|co tuc|hoc bong|tro cap|nhan tien|nhan duoc|nhuan but)\b|^\+/;
     var isGaveMeRe = /\S+\s+cho\b/.test(lower) &&
       !/\bcho\b.*\b(vay|muon|no)\b/.test(lower) &&
       !/^(mua|chi|tra|dong|nap|chuyen|gui|dat|do|sua|tang|bieu|lam|di|an|uong|thanh toan|ship)\b/.test(lower);
@@ -1836,7 +1837,7 @@ function updateQuickPreview() {
       return;
     }
     box.className = "live-preview";
-    box.textContent = "TRẢ NỢ • -" + fmtVND(amt) + " · " + r.elapsedMs + " ms (Trừ thẳng vào mục nợ, không tính trùng chi tiêu)";
+    box.textContent = "TRẢ NỢ • -" + fmtVND(amt) + " · " + r.elapsedMs + " ms (Trừ thẳng vào mục nợ, không trừ số dư khả dụng)";
     tLbl.textContent = "Chọn khoản nợ cần trừ:";
     var prevVal = tSel.value;
     var opts = cmd.activeDebts.map(function (d) {
@@ -2037,7 +2038,9 @@ function advanceMonthlyDueDate(d) {
   if (!d || !d.dueDate) return;
   var p = d.dueDate.split("-");
   if (p.length !== 3) return;
-  var dt = new Date(Number(p[0]), Number(p[1]), Number(p[2]));
+  var yr = Number(p[0]), mo = Number(p[1]), day = Number(p[2]);
+  var maxDay = new Date(yr, mo + 1, 0).getDate();
+  var dt = new Date(yr, mo, Math.min(day, maxDay));
   d.dueDate = dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
   delete alertedOverdueIds[d.id];
   delete snoozedUntil[d.id];
@@ -2065,7 +2068,7 @@ function repayDebt(targetState, debtId, rawPrincipal, rawInterest, txDateOverrid
 
   targetState.transactions.unshift({
     id: txId, type: "debt_repay", amount: payPrincipal,
-    category: "Trả nợ: " + d.name, note: "Trả nợ gốc (không tính trùng chi tiêu)",
+    category: "Trả nợ: " + d.name, note: "Trả nợ gốc (không trừ số dư khả dụng)",
     txDate: useDate, createdAt: nowIso, debtId: d.id, savingsId: ""
   });
   if (payInt > 0) {
@@ -2624,7 +2627,7 @@ function renderDebts() {
 
     if (!done && openPayDebtId === d.id) {
       var sugInt = d.monthlyInterestRate > 0 ? Math.round(d.remaining * d.monthlyInterestRate / 100) : "";
-      extra = '<div class="pay-box"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">Trả nợ gốc (không tính trùng chi tiêu)</div>' +
+      extra = '<div class="pay-box"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">Trả nợ gốc (không trừ số dư khả dụng)</div>' +
         '<input id="payIn_' + d.id + '" class="input input-money" placeholder="VD: 2tr5, 500k" oninput="updatePreview(\'payIn_' + d.id + '\',\'payPv_' + d.id + '\',\'payErr_' + d.id + '\',\'\')">' +
         '<div id="payPv_' + d.id + '" class="live-preview hidden" style="margin-top:4px;"></div>' +
         '<div id="payErr_' + d.id + '" class="inline-error hidden"></div>' +
@@ -2689,22 +2692,23 @@ function renderDebts() {
 function simulatePlan(debts, budget, mode) {
   var list = debts.map(function (d) { return { name: d.name, bal: d.remaining, r: (d.monthlyInterestRate || 0) / 100 }; });
   var months = 0, totalInt = 0;
-  while (list.some(function (x) { return x.bal > 0; }) && months < 600) {
+  while (list.some(function (x) { return x.bal > 0.5; }) && months < 600) {
     months++;
     for (var i = 0; i < list.length; i++) {
-      if (list[i].bal > 0 && list[i].r > 0) { var it = list[i].bal * list[i].r; list[i].bal += it; totalInt += it; }
+      if (list[i].bal > 0.5 && list[i].r > 0) { var it = list[i].bal * list[i].r; list[i].bal += it; totalInt += it; }
     }
     list.sort(function (a, b) {
-      if (a.bal <= 0) return 1; if (b.bal <= 0) return -1;
+      if (a.bal <= 0.5) return 1; if (b.bal <= 0.5) return -1;
       return mode === "avalanche" ? (b.r - a.r || a.bal - b.bal) : (a.bal - b.bal);
     });
     var rem = budget;
     for (var j = 0; j < list.length; j++) {
-      if (list[j].bal <= 0 || rem <= 0) continue;
+      if (list[j].bal <= 0.5 || rem <= 0) continue;
       var p = Math.min(list[j].bal, rem); list[j].bal -= p; rem -= p;
     }
   }
-  return { months: months, totalInt: Math.round(totalInt), stuck: months >= 600 };
+  var stillOwed = list.some(function (x) { return x.bal > 0.5; });
+  return { months: months, totalInt: Math.round(totalInt), stuck: stillOwed };
 }
 
 function renderSimulator() {
