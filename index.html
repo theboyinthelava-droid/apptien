@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Sổ Tiền &amp; Nợ">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='36' font-weight='bold'%3E%E2%82%AB%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <title>Sổ Tiền &amp; Nợ — Tiết Kiệm, Thời Gian Thực &amp; Nhắc Nợ</title>
 <style>
   :root {
@@ -110,7 +111,8 @@
   .brand { display: flex; align-items: center; gap: 10px; }
   .brand-icon {
     width: 38px; height: 38px; border-radius: 10px;
-    background: var(--primary); color: #fff;
+    background: #ffffff; border: 1px solid var(--border-light);
+    overflow: hidden;
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0; font-weight: 900; font-size: 19px;
   }
@@ -450,11 +452,6 @@
   }
   .toast.ok { background: var(--green); }
   .toast.err { background: var(--red); }
-
-  footer.foot {
-    text-align: center; font-size: 12px; color: var(--text-subtle);
-    padding: 14px; border-top: 1px solid var(--border-light); background: var(--surface);
-  }
 </style>
 </head>
 <body>
@@ -474,7 +471,7 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">₫</div>
+        <div class="brand-icon" aria-hidden="true"><img src="./icon-192.png" alt="Logo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;"></div>
         <div>
           <h1>Sổ Tiền &amp; Nợ</h1>
           <div class="brand-sub">Tiết kiệm · Nhắc nợ · Thời gian thực · Offline 100%</div>
@@ -512,7 +509,7 @@
       <div class="kpi-card">
         <div class="kpi-head"><span class="kpi-label">Số dư khả dụng</span><span class="text-green">●</span></div>
         <div id="kpiAvailable" class="kpi-val tabular text-green">0 đ</div>
-        <div class="kpi-sub">Vốn + Thu − Chi − Trả nợ − Nạp TK + Rút TK</div>
+        <div class="kpi-sub">Vốn + Thu − Chi − Trả nợ + Rút TK</div>
       </div>
 
       <div class="kpi-card savings">
@@ -926,7 +923,7 @@
         </div>
       </div>
 
-      <div class="card" style="border-color: var(--primary-border);">
+      <div class="card" style="display:none;">
         <div class="card-title"><span class="bar"></span>Hỗ trợ cài app lên điện thoại (PWA / APK)</div>
         <div class="card-desc">Tải 2 tệp cấu hình dưới đây và đặt chung thư mục với <code>index.html</code> khi đưa lên <strong>GitHub Pages</strong> hoặc <strong>Netlify Drop</strong>. Sau đó bạn có thể chọn <em>"Cài đặt ứng dụng"</em> trên Chrome Android hoặc dán link vào <strong>PWABuilder.com</strong> để xuất file <code>.apk</code> cài đặt độc lập.</div>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
@@ -936,18 +933,18 @@
       </div>
 
       <div class="card">
-        <div class="card-title"><span class="bar amber"></span>Dữ liệu mẫu &amp; Đặt lại</div>
-        <div class="card-desc">Dữ liệu mẫu có sẵn 2 mục tiêu tiết kiệm, 2 khoản nợ sắp đến hạn và giao dịch hôm nay + dự chi ngày mai.</div>
+        <div class="card-title"><span class="bar amber"></span>Đặt lại dữ liệu</div>
+        <div class="card-desc" style="display:none;">Dữ liệu mẫu có sẵn 2 mục tiêu tiết kiệm, 2 khoản nợ sắp đến hạn và giao dịch hôm nay + dự chi ngày mai.</div>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button type="button" class="btn btn-soft-primary" onclick="loadSampleData()">Nạp dữ liệu mẫu</button>
+          <button type="button" class="btn btn-soft-primary" style="display:none;" onclick="loadSampleData()">Nạp dữ liệu mẫu</button>
           <button type="button" class="btn btn-soft-red" id="btnResetAll" onclick="armedAction('btnResetAll', resetAllData, 'Xác nhận xóa hết?')">Xóa toàn bộ dữ liệu</button>
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
           <div>
-            <div class="card-title" style="margin:0;"><span class="bar"></span>Kiểm thử tự động (33 bài test)</div>
+            <div class="card-title" style="margin:0;"><span class="bar"></span>Kiểm thử tự động (34 bài test)</div>
             <div class="card-desc" style="margin:0;">Kiểm tra bộ phân tích tiền Việt, luồng nợ âm, tiết kiệm, lệnh ghi nhanh trả nợ/tiết kiệm, tài sản ròng và đồng hồ đếm ngược trên dữ liệu cô lập.</div>
           </div>
           <button type="button" class="btn btn-primary btn-sm" onclick="runSelfTest()">Chạy kiểm thử tự động</button>
@@ -963,7 +960,44 @@
     </section>
   </main>
 
-  <footer class="foot">Sổ Tiền &amp; Nợ · Offline 100% · Lưu thời gian thực (so_tien_no_v4) · Không CDN / Không API</footer>
+  <footer class="foot" style="display:none;">Sổ Tiền &amp; Nợ · Offline 100% · Lưu thời gian thực (so_tien_no_v4) · Không CDN / Không API</footer>
+</div>
+        <div class="card-desc">Tải 2 tệp cấu hình dưới đây và đặt chung thư mục với <code>index.html</code> khi đưa lên <strong>GitHub Pages</strong> hoặc <strong>Netlify Drop</strong>. Sau đó bạn có thể chọn <em>"Cài đặt ứng dụng"</em> trên Chrome Android hoặc dán link vào <strong>PWABuilder.com</strong> để xuất file <code>.apk</code> cài đặt độc lập.</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-soft-primary" onclick="downloadManifestJSON()">Tải manifest.json</button>
+          <button type="button" class="btn btn-soft-primary" onclick="downloadServiceWorkerJS()">Tải sw.js (Offline)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="bar amber"></span>Dữ liệu mẫu &amp; Đặt lại</div>
+        <div class="card-desc">Dữ liệu mẫu có sẵn 2 mục tiêu tiết kiệm, 2 khoản nợ sắp đến hạn và giao dịch hôm nay + dự chi ngày mai.</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-soft-primary" onclick="loadSampleData()">Nạp dữ liệu mẫu</button>
+          <button type="button" class="btn btn-soft-red" id="btnResetAll" onclick="armedAction('btnResetAll', resetAllData, 'Xác nhận xóa hết?')">Xóa toàn bộ dữ liệu</button>
+        </div>
+    <!-- ==================== TAB 5: SAO LƯU & DỮ LIỆU ==================== -->
+    <section id="tab-backup" class="stack hidden">
+      <div class="card">
+        <div class="card-title"><span class="bar green"></span>Sao lưu &amp; Xuất dữ liệu</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+          <button type="button" class="btn btn-primary" onclick="exportJSON()">Xuất JSON</button>
+          <label class="btn btn-soft" style="cursor:pointer;">
+            Nhập JSON
+            <input type="file" accept=".json" class="hidden" onchange="importJSON(event)">
+          </label>
+          <button type="button" class="btn btn-green" onclick="exportCSV()">Xuất CSV (Excel UTF-8)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="bar amber"></span>Đặt lại dữ liệu</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+          <button type="button" class="btn btn-soft-red" id="btnResetAll" onclick="armedAction('btnResetAll', resetAllData, 'Xác nhận xóa hết?')">Xóa toàn bộ dữ liệu</button>
+        </div>
+      </div>
+    </section>
+  </main>
 </div>
 
 <div id="toastWrap"></div>
@@ -1509,7 +1543,7 @@ function computeTotals(st) {
     totalSavingsRemain += Math.max(0, sTarget - sSaved);
   }
   var initialCapital = Math.round(Number(target.initialCapital) || 0);
-  var cashBalance = initialCapital + totalIncome - totalExpense - totalDebtPaid - totalSavDeposit + totalSavWithdraw;
+  var cashBalance = initialCapital + totalIncome - totalExpense - totalDebtPaid + totalSavWithdraw;
   return {
     initialCapital: initialCapital, totalIncome: totalIncome, totalExpense: totalExpense,
     totalDebtPaid: totalDebtPaid, totalSavDeposit: totalSavDeposit, totalSavWithdraw: totalSavWithdraw,
@@ -2104,7 +2138,7 @@ function depositSavings(targetState, goalId, rawAmount, txDateOverride, noteOver
 
   targetState.transactions.unshift({
     id: txId, type: "savings_deposit", amount: amt,
-    category: "Tiết kiệm: " + g.name, note: noteOverride || "Chuyển từ số dư khả dụng sang quỹ tiết kiệm",
+    category: "Tiết kiệm: " + g.name, note: noteOverride || "Nạp vào quỹ tiết kiệm (không trừ số dư khả dụng)",
     txDate: useDate, createdAt: nowIso, debtId: "", savingsId: g.id
   });
   return { ok: true, amount: amt, goal: g };
@@ -2177,621 +2211,12 @@ function executeQuickCommand(targetState, raw, selectedTargetId, txDateOverride)
 }
 
 /* =========================================================================
- * 8. TAB 1: THU CHI HÀNG NGÀY
- * ========================================================================= */
-function setTxType(type) {
-  currentTxType = type;
-  document.getElementById("btnSegExp").className = type === "expense" ? "seg-btn active-exp" : "seg-btn";
-  document.getElementById("btnSegInc").className = type === "income" ? "seg-btn active-inc" : "seg-btn";
-  var btn = document.getElementById("txSubmitBtn");
-  btn.className = type === "expense" ? "btn btn-red btn-block" : "btn btn-green btn-block";
-  btn.textContent = type === "expense" ? "Lưu chi tiêu" : "Lưu thu nhập";
-  document.getElementById("txBar").className = type === "expense" ? "bar red" : "bar green";
-}
-function fillQuick(txt) { document.getElementById("quickInput").value = txt; updateQuickPreview(); }
-
-function handleQuickSubmit(e) {
-  e.preventDefault();
-  var raw = document.getElementById("quickInput").value.trim();
-  var sel = document.getElementById("quickTargetSelect");
-  var tBox = document.getElementById("quickTargetBox");
-  var selectedId = (!tBox.classList.contains("hidden") && sel) ? sel.value : "";
-  var qDate = document.getElementById("quickDate").value || todayStr();
-
-  var res = executeQuickCommand(state, raw, selectedId, qDate);
-  if (!res.ok) { setInlineError("quickError", res.error); return; }
-  document.getElementById("quickInput").value = "";
-  updateQuickPreview();
-  saveState(); renderAll();
-  toast(res.msg, "ok");
-}
-
-function handleTxSubmit(e) {
-  e.preventDefault();
-  var r = parseMoneyExpression(document.getElementById("txAmount").value, state.settings);
-  if (!r.ok || Math.round(Math.abs(r.value)) <= 0) { setInlineError("txError", r.error || "Số tiền phải lớn hơn 0"); return; }
-  var txDate = document.getElementById("txDate").value || todayStr(), nowIso = new Date().toISOString();
-  state.transactions.unshift({
-    id: genId(), type: currentTxType, amount: Math.round(Math.abs(r.value)),
-    category: document.getElementById("txCategory").value,
-    note: document.getElementById("txNote").value.trim(),
-    txDate: txDate, createdAt: nowIso, debtId: "", savingsId: ""
-  });
-  document.getElementById("txAmount").value = "";
-  document.getElementById("txNote").value = "";
-  updatePreview("txAmount", "txPreview", "txError", "");
-  document.getElementById("statMonth").value = txDate.slice(0, 7);
-  saveState(); renderAll();
-  toast("Đã lưu lúc " + formatDateTimeFull(nowIso), "ok");
-}
-
-function deleteTxById(targetState, id) {
-  var idx = targetState.transactions.findIndex(function (t) { return t.id === id; });
-  if (idx === -1) return false;
-  var tx = targetState.transactions[idx];
-  if ((tx.type === "debt_repay" || tx.type === "debt_payment") && tx.debtId) {
-    var d = targetState.debts.find(function (x) { return x.id === tx.debtId; });
-    if (d) {
-      d.remaining = Math.min(d.principal, d.remaining + tx.amount);
-      d.payments = (d.payments || []).filter(function (p) { return p.txId !== id; });
-    }
-  } else if (tx.type === "savings_deposit" && tx.savingsId) {
-    var g1 = targetState.savings.find(function (x) { return x.id === tx.savingsId; });
-    if (g1) { g1.saved = Math.max(0, g1.saved - tx.amount); g1.history = (g1.history || []).filter(function (h) { return h.txId !== id; }); }
-  } else if (tx.type === "savings_withdraw" && tx.savingsId) {
-    var g2 = targetState.savings.find(function (x) { return x.id === tx.savingsId; });
-    if (g2) { g2.saved += tx.amount; g2.history = (g2.history || []).filter(function (h) { return h.txId !== id; }); }
-  }
-  targetState.transactions.splice(idx, 1);
-  return true;
-}
-function uiDeleteTx(id) { if (deleteTxById(state, id)) { saveState(); renderAll(); toast("Đã xóa giao dịch."); } }
-
-function onFilterScopeChange() {
-  var scope = document.getElementById("txFilterScope").value, dateEl = document.getElementById("txFilterDate");
-  dateEl.classList.toggle("hidden", scope !== "date");
-  if (scope === "date" && !dateEl.value) dateEl.value = todayStr();
-  renderTxList();
-}
-
-function renderCashflow() {
-  var month = document.getElementById("statMonth").value || monthStr();
-  var mTxs = state.transactions.filter(function (t) { return (t.txDate || "").startsWith(month); });
-  var inc = 0, exp = 0, byCat = {};
-  for (var i = 0; i < mTxs.length; i++) {
-    var t = mTxs[i];
-    if (t.type === "income") inc += t.amount;
-    else if (t.type === "expense") { exp += t.amount; byCat[t.category] = (byCat[t.category] || 0) + t.amount; }
-  }
-  document.getElementById("mIncome").textContent = fmtVND(inc);
-  document.getElementById("mExpense").textContent = fmtVND(exp);
-  var diff = inc - exp, dEl = document.getElementById("mDiff");
-  dEl.textContent = (diff > 0 ? "+" : diff < 0 ? "-" : "") + fmtVND(Math.abs(diff));
-  dEl.className = "val tabular " + (diff > 0 ? "text-green" : diff < 0 ? "text-red" : "");
-
-  var entries = Object.entries(byCat).sort(function (a, b) { return b[1] - a[1]; });
-  var barEl = document.getElementById("catBars");
-  barEl.innerHTML = !entries.length
-    ? '<div class="empty">Chưa có chi tiêu tháng này.</div>'
-    : entries.map(function (pair) {
-        var pct = exp > 0 ? Math.round((pair[1] / exp) * 100) : 0;
-        var color = pair[0] === "Lãi vay" ? "#d97706" : pair[0] === "Phí dịch vụ & Ngân hàng" ? "#2563eb" : "#dc2626";
-        return '<div><div class="bar-item-head"><strong>' + esc(pair[0]) + '</strong><span class="tabular">' + fmtVND(pair[1]) + ' (' + pct + '%)</span></div><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + color + ';"></div></div></div>';
-      }).join("");
-  renderTxList();
-}
-
-function renderTxList() {
-  var scope = document.getElementById("txFilterScope").value;
-  var filterDate = document.getElementById("txFilterDate").value || todayStr();
-  var month = document.getElementById("statMonth").value || monthStr();
-  var fType = document.getElementById("txFilterType").value;
-  var q = stripAccent(document.getElementById("txSearch").value.trim().toLowerCase());
-  var today = todayStr();
-
-  var list = state.transactions.filter(function (t) {
-    if (scope === "today" && t.txDate !== today) return false;
-    if (scope === "date" && t.txDate !== filterDate) return false;
-    if (scope === "month" && !(t.txDate || "").startsWith(month)) return false;
-    if (fType !== "all" && t.type !== fType) return false;
-    if (q && stripAccent((t.category + " " + (t.note || "")).toLowerCase()).indexOf(q) === -1) return false;
-    return true;
-  }).sort(function (a, b) {
-    var dCmp = (b.txDate || "").localeCompare(a.txDate || "");
-    return dCmp !== 0 ? dCmp : (b.createdAt || "").localeCompare(a.createdAt || "");
-  });
-
-  var el = document.getElementById("txList");
-  if (!list.length) { el.innerHTML = '<div class="empty">Không có giao dịch nào phù hợp.</div>'; return; }
-
-  var groups = {}, order = [];
-  for (var i = 0; i < list.length; i++) {
-    var tx = list[i], key = tx.txDate || "Khác";
-    if (!groups[key]) { groups[key] = { inc: 0, exp: 0, items: [] }; order.push(key); }
-    groups[key].items.push(tx);
-    if (tx.type === "income") groups[key].inc += tx.amount;
-    else if (tx.type === "expense") groups[key].exp += tx.amount;
-  }
-
-  el.innerHTML = order.map(function (dayKey) {
-    var g = groups[dayKey], hd = formatDayHeading(dayKey);
-    var rowsHtml = g.items.map(function (t) {
-      var tagCls = "tag-exp", tagLbl = "Chi", amtCls = "text-red", sign = "-";
-      if (t.type === "income") { tagCls = "tag-inc"; tagLbl = "Thu"; amtCls = "text-green"; sign = "+"; }
-      else if (t.type === "debt_repay" || t.type === "debt_payment") { tagCls = "tag-debt"; tagLbl = "Trả nợ"; amtCls = "text-primary"; sign = "-"; }
-      else if (t.type === "savings_deposit") { tagCls = "tag-sav"; tagLbl = "Tiết kiệm"; amtCls = "text-teal"; sign = "+"; }
-      else if (t.type === "savings_withdraw") { tagCls = "tag-sav"; tagLbl = "Rút TK"; amtCls = "text-amber"; sign = "+"; }
-      var bid = "delTx_" + t.id;
-      var cd = new Date(t.createdAt);
-      var cYmd = isNaN(cd.getTime()) ? "" : (cd.getFullYear() + "-" + pad2(cd.getMonth() + 1) + "-" + pad2(cd.getDate()));
-      var diffDay = cYmd && cYmd !== t.txDate;
-      return '<div class="tx-row"><div class="tx-left"><div class="tx-top"><span class="tag ' + tagCls + '">' + tagLbl + '</span><span class="tx-cat">' + esc(t.category) + '</span></div>' +
-        (t.note ? '<div class="tx-note">' + esc(t.note) + '</div>' : '') +
-        '<div class="tx-ts tabular ' + (diffDay ? 'diff-day' : '') + '">Nhập lúc ' + esc(formatDateTimeFull(t.createdAt)) + (diffDay ? ' (khác ngày)' : '') + '</div></div>' +
-        '<div class="tx-right"><span class="tx-amt tabular ' + amtCls + '">' + sign + fmtVND(t.amount) + '</span>' +
-        '<button type="button" id="' + bid + '" class="btn btn-soft-red btn-xs" onclick="armedAction(\'' + bid + '\', function(){uiDeleteTx(\'' + t.id + '\');}, \'Xóa?\')">✕</button></div></div>';
-    }).join("");
-
-    return '<div class="day-group"><div class="day-group-head">' +
-      '<div>📅 ' + esc(hd.text) + (hd.badge ? '<span class="day-badge ' + (hd.isFuture ? 'future' : '') + '">' + esc(hd.badge) + '</span>' : '') + '</div>' +
-      '<div class="day-group-totals tabular">' +
-      (g.inc > 0 ? '<span class="text-green">Thu: +' + fmtVND(g.inc) + '</span>' : '') +
-      (g.exp > 0 ? '<span class="text-red">Chi: -' + fmtVND(g.exp) + '</span>' : '') +
-      '</div></div><div class="tx-list">' + rowsHtml + '</div></div>';
-  }).join("");
-}
-
-/* =========================================================================
- * 9. TAB 2: TIẾT KIỆM
- * ========================================================================= */
-function handleAddSavings(e) {
-  e.preventDefault();
-  var res = addSavingsGoal(state, {
-    name: document.getElementById("savName").value.trim(),
-    rawTarget: document.getElementById("savTarget").value,
-    rawInitial: document.getElementById("savInitial").value,
-    targetDate: document.getElementById("savDate").value || "",
-    note: document.getElementById("savNote").value.trim()
-  });
-  if (!res.ok) { setInlineError("savTargetError", res.error); return; }
-  document.getElementById("savName").value = "";
-  document.getElementById("savTarget").value = "";
-  document.getElementById("savInitial").value = "";
-  document.getElementById("savDate").value = "";
-  document.getElementById("savNote").value = "";
-  updatePreview("savTarget", "savTargetPreview", "savTargetError", "teal");
-  updatePreview("savInitial", "savInitialPreview", "", "");
-  saveState(); renderAll();
-  toast("Đã tạo mục tiêu tiết kiệm: " + res.goal.name, "ok");
-}
-
-function uiDepositSavings(id, rawOverride) {
-  var inp = document.getElementById("savAddIn_" + id);
-  var raw = rawOverride != null ? String(rawOverride) : (inp ? inp.value : "");
-  var res = depositSavings(state, id, raw, todayStr(), "Nạp từ mục Tiết Kiệm");
-  if (!res.ok) { setInlineError("savAddErr_" + id, res.error); return; }
-  saveState(); renderAll();
-  toast("Đã nạp +" + fmtVND(res.amount) + " vào '" + res.goal.name + "'!", "ok");
-}
-
-function uiWithdrawSavings(id) {
-  var inp = document.getElementById("savWdIn_" + id);
-  var res = withdrawSavings(state, id, inp ? inp.value : "", todayStr());
-  if (!res.ok) { setInlineError("savWdErr_" + id, res.error); return; }
-  openSavWithdrawId = null;
-  saveState(); renderAll();
-  toast("Đã rút " + fmtVND(res.amount) + " về số dư khả dụng!", "ok");
-}
-
-function uiSaveEditSavings(id) {
-  var g = state.savings.find(function (x) { return x.id === id; });
-  if (!g) return;
-  var r = parseMoneyExpression(document.getElementById("savEdTar_" + id).value, state.settings);
-  if (!r.ok || Math.abs(r.value) <= 0) { setInlineError("savEdErr_" + id, r.error || "Mục tiêu phải > 0"); return; }
-  var nm = document.getElementById("savEdName_" + id).value.trim();
-  if (nm) g.name = nm;
-  g.target = Math.round(Math.abs(r.value));
-  g.targetDate = document.getElementById("savEdDate_" + id).value || "";
-  openSavEditId = null;
-  saveState(); renderAll();
-  toast("Đã cập nhật mục tiêu tiết kiệm!", "ok");
-}
-
-function deleteSavingsById(id) {
-  state.savings = state.savings.filter(function (g) { return g.id !== id; });
-  saveState(); renderAll(); toast("Đã xóa mục tiêu tiết kiệm.");
-}
-
-function renderSavings() {
-  var tot = computeTotals(state);
-  document.getElementById("savSumTarget").textContent = fmtVND(tot.totalSavingsTarget);
-  document.getElementById("savSumSaved").textContent = fmtVND(tot.totalSavings);
-  document.getElementById("savSumRemain").textContent = fmtVND(tot.totalSavingsRemain);
-  var pctAll = tot.totalSavingsTarget > 0 ? Math.min(100, Math.round((tot.totalSavings / tot.totalSavingsTarget) * 100)) : 0;
-  document.getElementById("savSumPct").textContent = pctAll + "%";
-
-  var el = document.getElementById("savingsList");
-  if (!state.savings.length) {
-    el.innerHTML = '<div class="empty" style="grid-column:1/-1;">Chưa có mục tiêu tiết kiệm nào. Hãy tạo mục tiêu bên trái hoặc gõ <code>tiết kiệm 500k</code> ở Ghi nhanh!</div>';
-    return;
-  }
-
-  el.innerHTML = state.savings.map(function (g) {
-    var remain = Math.max(0, g.target - g.saved);
-    var excess = Math.max(0, g.saved - g.target);
-    var pct = g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 100;
-    var done = remain === 0 && g.target > 0;
-    var bid = "delSav_" + g.id;
-
-    var paceHtml = "";
-    if (!done && g.targetDate) {
-      var daysLeft = Math.ceil((new Date(g.targetDate + "T23:59:59").getTime() - Date.now()) / 86400000);
-      if (daysLeft > 0) {
-        var perDay = Math.ceil(remain / daysLeft);
-        var perMonth = Math.ceil(remain / Math.max(1, daysLeft / 30));
-        paceHtml = '<span>Cần ~' + fmtVND(perDay) + '/ngày (~' + fmtVND(perMonth) + '/tháng)</span>';
-      }
-    }
-
-    var extra = "";
-    if (openSavWithdrawId === g.id) {
-      extra = '<div class="pay-box"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">Rút bớt tiền về Số dư khả dụng</div>' +
-        '<input id="savWdIn_' + g.id + '" class="input input-money" placeholder="VD: 500k" oninput="updatePreview(\'savWdIn_' + g.id + '\',\'savWdPv_' + g.id + '\',\'savWdErr_' + g.id + '\',\'\')">' +
-        '<div id="savWdPv_' + g.id + '" class="live-preview hidden" style="margin-top:4px;"></div>' +
-        '<div id="savWdErr_' + g.id + '" class="inline-error hidden"></div>' +
-        '<div style="display:flex;gap:6px;margin-top:8px;">' +
-        '<button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="uiWithdrawSavings(\'' + g.id + '\')">Xác nhận rút</button>' +
-        '<button type="button" class="btn btn-soft btn-sm" onclick="openSavWithdrawId=null;renderSavings();">Đóng</button></div></div>';
-    } else if (openSavEditId === g.id) {
-      extra = '<div class="pay-box"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">Sửa mục tiêu</div>' +
-        '<input id="savEdName_' + g.id + '" class="input" value="' + esc(g.name) + '" style="margin-bottom:6px;">' +
-        '<input id="savEdTar_' + g.id + '" class="input input-money" value="' + g.target + '" oninput="updatePreview(\'savEdTar_' + g.id + '\',\'savEdPv_' + g.id + '\',\'savEdErr_' + g.id + '\',\'teal\')">' +
-        '<div id="savEdPv_' + g.id + '" class="live-preview teal hidden" style="margin-top:4px;"></div>' +
-        '<div id="savEdErr_' + g.id + '" class="inline-error hidden"></div>' +
-        '<input type="date" id="savEdDate_' + g.id + '" class="input" value="' + esc(g.targetDate) + '" style="margin-top:6px;">' +
-        '<div style="display:flex;gap:6px;margin-top:8px;">' +
-        '<button type="button" class="btn btn-teal btn-sm" style="flex:1;" onclick="uiSaveEditSavings(\'' + g.id + '\')">Lưu thay đổi</button>' +
-        '<button type="button" class="btn btn-soft btn-sm" onclick="openSavEditId=null;renderSavings();">Đóng</button></div></div>';
-    }
-
-    var histHtml = "";
-    if (g.history && g.history.length) {
-      histHtml = '<div class="pay-history"><div style="font-weight:700;color:var(--text-muted);">Lịch sử nạp/rút (' + g.history.length + ' lần):</div>' +
-        g.history.slice(0, 3).map(function (h) {
-          var isWd = h.kind === "withdraw";
-          return '<div style="display:flex;justify-content:space-between;gap:8px;"><span class="tabular ' + (isWd ? 'text-amber' : 'text-teal') + '">' + (isWd ? '-' : '+') + fmtVND(h.amount) + '</span><span class="tabular" style="color:var(--text-subtle);">' + formatDateTimeFull(h.at) + '</span></div>';
-        }).join("") + '</div>';
-    }
-
-    return '<div class="item-card ' + (done ? 'savings-done' : 'savings-card') + '">' +
-      '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;"><div>' +
-      '<div style="font-size:15px;font-weight:800;">' + esc(g.name) + '</div>' +
-      '<div class="meta-pills">' +
-      (done ? '<span class="done-pill">🎉 Hoàn thành mục tiêu!' + (excess > 0 ? ' (+' + fmtVND(excess) + ' vượt mục tiêu)' : '') + '</span>' : '') +
-      (g.targetDate ? '<span class="due">Đích ' + fmtDate(g.targetDate) + '</span>' : '') +
-      paceHtml + '</div></div>' +
-      '<button type="button" id="' + bid + '" class="btn btn-soft-red btn-xs" onclick="armedAction(\'' + bid + '\', function(){deleteSavingsById(\'' + g.id + '\');}, \'Xóa?\')">✕</button></div>' +
-      '<div class="sav-tri">' +
-      '<div class="sav-tri-cell"><div class="lbl">Mục tiêu</div><div class="val tabular">' + fmtVND(g.target) + '</div></div>' +
-      '<div class="sav-tri-cell"><div class="lbl">Đã nạp</div><div class="val tabular text-teal">' + fmtVND(g.saved) + '</div></div>' +
-      '<div class="sav-tri-cell"><div class="lbl">Còn thiếu</div><div class="val tabular ' + (done ? 'text-green' : 'text-amber') + '">' + fmtVND(remain) + '</div></div></div>' +
-      '<div><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + (done ? '#059669' : '#0d9488') + ';"></div></div>' +
-      '<div style="font-size:11px;color:var(--text-subtle);margin-top:3px;">Tiến độ: ' + pct + '%</div></div>' +
-      '<div class="pay-box"><div style="display:flex;gap:6px;">' +
-      '<input id="savAddIn_' + g.id + '" class="input input-money" style="min-height:38px;" placeholder="Thêm tiền: 500k, 1tr..." oninput="updatePreview(\'savAddIn_' + g.id + '\',\'savAddPv_' + g.id + '\',\'savAddErr_' + g.id + '\',\'\')">' +
-      '<button type="button" class="btn btn-teal btn-sm" onclick="uiDepositSavings(\'' + g.id + '\')">+ Nạp</button></div>' +
-      '<div id="savAddPv_' + g.id + '" class="live-preview hidden" style="margin-top:4px;"></div>' +
-      '<div id="savAddErr_' + g.id + '" class="inline-error hidden"></div>' +
-      '<div class="chip-row">' +
-      '<button type="button" class="chip" onclick="uiDepositSavings(\'' + g.id + '\',\'100k\')">+100k</button>' +
-      '<button type="button" class="chip" onclick="uiDepositSavings(\'' + g.id + '\',\'500k\')">+500k</button>' +
-      '<button type="button" class="chip" onclick="uiDepositSavings(\'' + g.id + '\',\'1tr\')">+1tr</button>' +
-      (!done ? '<button type="button" class="chip" style="color:var(--teal-dark);border-color:var(--teal-border);" onclick="uiDepositSavings(\'' + g.id + '\',\'' + remain + '\')">Đóng đủ (' + fmtVND(remain) + ')</button>' : '') +
-      '</div></div>' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-      '<button type="button" class="btn btn-soft btn-sm" onclick="openSavEditId=(openSavEditId===\'' + g.id + '\'?null:\'' + g.id + '\');openSavWithdrawId=null;renderSavings();">Sửa mục tiêu</button>' +
-      (g.saved > 0 ? '<button type="button" class="btn btn-soft-amber btn-sm" onclick="openSavWithdrawId=(openSavWithdrawId===\'' + g.id + '\'?null:\'' + g.id + '\');openSavEditId=null;renderSavings();">Rút bớt</button>' : '') +
-      '</div>' + extra + histHtml + '</div>';
-  }).join("");
-}
-
-/* =========================================================================
- * 10. TAB 3: MỤC ÂM TIỀN / NỢ
- * ========================================================================= */
-function setQuickDueDate(days) { document.getElementById("debtDueDate").value = offsetDateStr(days); }
-function setQuickDueEndOfMonth() {
-  var d = new Date(), end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
-  document.getElementById("debtDueDate").value = end.getFullYear() + "-" + pad2(end.getMonth() + 1) + "-" + pad2(end.getDate());
-}
-
-function handleAddDebt(e) {
-  e.preventDefault();
-  var res = addDebtRecord(state, {
-    name: document.getElementById("debtName").value.trim(),
-    rawAmount: document.getElementById("debtAmount").value,
-    rate: parseFloat(document.getElementById("debtRate").value) || 0,
-    dueDate: document.getElementById("debtDueDate").value || "",
-    dueTime: document.getElementById("debtDueTime").value || "09:00",
-    recurrence: document.getElementById("debtRecurrence").value,
-    remindBeforeHours: Number(document.getElementById("debtRemindBefore").value),
-    note: document.getElementById("debtNote").value.trim()
-  });
-  if (!res.ok) { setInlineError("debtError", res.error); return; }
-  document.getElementById("debtName").value = "";
-  document.getElementById("debtAmount").value = "";
-  document.getElementById("debtRate").value = "0";
-  document.getElementById("debtNote").value = "";
-  updatePreview("debtAmount", "debtPreview", "debtError", "debt");
-  saveState(); renderAll();
-  toast("Đã thêm khoản nợ: " + res.debt.name + " (" + fmtNegVND(res.debt.remaining) + ")", "ok");
-}
-
-function uiAdvancePeriod(id) {
-  var d = state.debts.find(function (x) { return x.id === id; });
-  if (!d) return;
-  advanceMonthlyDueDate(d); saveState(); renderAll();
-  toast("Đã chuyển hạn trả sang " + fmtDate(d.dueDate), "ok");
-}
-
-function downloadDebtICS(id) {
-  var d = state.debts.find(function (x) { return x.id === id; });
-  if (!d || !d.dueDate) { toast("Khoản nợ này chưa có ngày đến hạn!", "err"); return; }
-  var p = d.dueDate.split("-"), tp = (d.dueTime || "09:00").split(":");
-  var dtStart = p[0] + p[1] + p[2] + "T" + pad2(Number(tp[0]) || 9) + pad2(Number(tp[1]) || 0) + "00";
-  var dtEnd = p[0] + p[1] + p[2] + "T" + pad2(Math.min(23, (Number(tp[0]) || 9) + 1)) + pad2(Number(tp[1]) || 0) + "00";
-  var trigger = d.remindBeforeHours > 0 ? ("-PT" + d.remindBeforeHours + "H") : "-PT5M";
-  var lines = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SoTienNo//Offline//VI", "BEGIN:VEVENT",
-    "UID:debt-" + d.id + "@sotienno.local", "DTSTART:" + dtStart, "DTEND:" + dtEnd,
-    "SUMMARY:Đóng tiền trả nợ: " + d.name + " (" + fmtNegVND(d.remaining) + ")",
-    "DESCRIPTION:Dư nợ: " + fmtVND(d.remaining) + (d.note ? " - " + d.note : ""),
-    d.recurrence === "monthly" ? "RRULE:FREQ=MONTHLY" : "",
-    "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Nhắc đóng tiền trả nợ " + d.name, "TRIGGER:" + trigger, "END:VALARM",
-    "END:VEVENT", "END:VCALENDAR"
-  ].filter(Boolean).join("\r\n");
-  downloadBlob("\uFEFF" + lines, "nhac_no_" + stripAccent(d.name).replace(/[^a-zA-Z0-9]+/g, "_").toLowerCase() + ".ics", "text/calendar;charset=utf-8;");
-  toast("Đã tải lịch nhắc (.ics)!", "ok");
-}
-
-function togglePayBox(id) { openPayDebtId = openPayDebtId === id ? null : id; openEditDebtId = null; renderDebts(); }
-function toggleEditDebtBox(id) { openEditDebtId = openEditDebtId === id ? null : id; openPayDebtId = null; renderDebts(); }
-function setPayRatio(id, ratio) {
-  var d = state.debts.find(function (x) { return x.id === id; });
-  if (!d) return;
-  var el = document.getElementById("payIn_" + id);
-  if (el) { el.value = String(Math.round(d.remaining * ratio)); updatePreview("payIn_" + id, "payPv_" + id, "payErr_" + id, ""); }
-}
-function confirmPayDebt(id) {
-  var res = repayDebt(state, id, document.getElementById("payIn_" + id).value, (document.getElementById("intIn_" + id) || {}).value || "");
-  if (!res.ok) { setInlineError("payErr_" + id, res.error); return; }
-  openPayDebtId = null; saveState(); renderAll();
-  toast("Đã trả " + fmtVND(res.payPrincipal) + " lúc " + formatTimeHMS(new Date()) + "!", "ok");
-}
-function confirmEditDebt(id) {
-  var d = state.debts.find(function (x) { return x.id === id; });
-  if (!d) return;
-  var r = parseMoneyExpression(document.getElementById("editRem_" + id).value, state.settings);
-  if (!r.ok) { setInlineError("editErr_" + id, r.error); return; }
-  var newRem = Math.round(Math.abs(r.value));
-  d.remaining = newRem; if (newRem > d.principal) d.principal = newRem;
-  d.dueDate = document.getElementById("editDueDate_" + id).value || "";
-  d.dueTime = document.getElementById("editDueTime_" + id).value || "09:00";
-  d.recurrence = document.getElementById("editRec_" + id).value;
-  d.remindBeforeHours = Number(document.getElementById("editRemind_" + id).value);
-  delete alertedOverdueIds[d.id]; delete snoozedUntil[d.id];
-  openEditDebtId = null; saveState(); renderAll();
-  toast("Đã cập nhật khoản nợ & giờ nhắc!", "ok");
-}
-function deleteDebtById(id) { state.debts = state.debts.filter(function (d) { return d.id !== id; }); saveState(); renderAll(); toast("Đã xóa khoản nợ."); }
-
-function renderDebts() {
-  var active = state.debts.filter(function (d) { return d.remaining > 0; });
-  var settled = state.debts.filter(function (d) { return d.remaining <= 0; });
-  var nowTs = Date.now();
-
-  function cardHtml(d, done) {
-    var paid = Math.max(0, d.principal - d.remaining);
-    var pct = d.principal > 0 ? Math.min(100, Math.round((paid / d.principal) * 100)) : 100;
-    var bid = "delDebt_" + d.id, cd = !done ? computeCountdown(d, nowTs) : null, extra = "";
-
-    if (!done && openPayDebtId === d.id) {
-      var sugInt = d.monthlyInterestRate > 0 ? Math.round(d.remaining * d.monthlyInterestRate / 100) : "";
-      extra = '<div class="pay-box"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">Trả nợ gốc (không tính trùng chi tiêu)</div>' +
-        '<input id="payIn_' + d.id + '" class="input input-money" placeholder="VD: 2tr5, 500k" oninput="updatePreview(\'payIn_' + d.id + '\',\'payPv_' + d.id + '\',\'payErr_' + d.id + '\',\'\')">' +
-        '<div id="payPv_' + d.id + '" class="live-preview hidden" style="margin-top:4px;"></div>' +
-        '<div id="payErr_' + d.id + '" class="inline-error hidden"></div>' +
-        '<div class="chip-row"><button type="button" class="chip" onclick="setPayRatio(\'' + d.id + '\',0.25)">25%</button>' +
-        '<button type="button" class="chip" onclick="setPayRatio(\'' + d.id + '\',0.5)">50%</button>' +
-        '<button type="button" class="chip" onclick="setPayRatio(\'' + d.id + '\',1)">100%</button></div>' +
-        '<div style="font-size:12px;font-weight:700;margin:8px 0 4px;">Lãi phát sinh (tùy chọn — ghi vào Chi tiêu)</div>' +
-        '<input id="intIn_' + d.id + '" class="input" value="' + sugInt + '" placeholder="VD: 50k">' +
-        '<div style="display:flex;gap:6px;margin-top:8px;">' +
-        '<button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="confirmPayDebt(\'' + d.id + '\')">Xác nhận trả</button>' +
-        '<button type="button" class="btn btn-soft btn-sm" onclick="togglePayBox(null)">Đóng</button></div></div>';
-    } else if (openEditDebtId === d.id) {
-      extra = '<div class="pay-box"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">Chỉnh dư nợ &amp; Giờ nhắc</div>' +
-        '<input id="editRem_' + d.id + '" class="input input-money" value="' + d.remaining + '" oninput="updatePreview(\'editRem_' + d.id + '\',\'editPv_' + d.id + '\',\'editErr_' + d.id + '\',\'debt\')">' +
-        '<div id="editPv_' + d.id + '" class="live-preview debt hidden" style="margin-top:4px;"></div>' +
-        '<div id="editErr_' + d.id + '" class="inline-error hidden"></div>' +
-        '<div class="field-row" style="margin-top:8px;"><input type="date" id="editDueDate_' + d.id + '" class="input" value="' + esc(d.dueDate) + '"><input type="time" id="editDueTime_' + d.id + '" class="input" value="' + esc(d.dueTime || "09:00") + '"></div>' +
-        '<div class="field-row" style="margin-top:6px;"><select id="editRec_' + d.id + '" class="select"><option value="once"' + (d.recurrence === "once" ? " selected" : "") + '>Một lần</option><option value="monthly"' + (d.recurrence === "monthly" ? " selected" : "") + '>Hàng tháng</option></select>' +
-        '<select id="editRemind_' + d.id + '" class="select"><option value="0"' + (d.remindBeforeHours === 0 ? " selected" : "") + '>Đúng giờ</option><option value="24"' + (d.remindBeforeHours === 24 ? " selected" : "") + '>Trước 1 ngày</option><option value="72"' + (d.remindBeforeHours === 72 ? " selected" : "") + '>Trước 3 ngày</option></select></div>' +
-        '<div style="display:flex;gap:6px;margin-top:8px;"><button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="confirmEditDebt(\'' + d.id + '\')">Lưu thay đổi</button>' +
-        '<button type="button" class="btn btn-soft btn-sm" onclick="toggleEditDebtBox(null)">Đóng</button></div></div>';
-    }
-
-    var payHistHtml = "";
-    if (d.payments && d.payments.length > 0) {
-      payHistHtml = '<div class="pay-history"><div style="font-weight:700;color:var(--text-muted);">Lịch sử trả nợ (' + d.payments.length + ' lần):</div>' +
-        d.payments.slice(0, 3).map(function (p) {
-          return '<div style="display:flex;justify-content:space-between;gap:8px;"><span class="tabular text-green">-' + fmtVND(p.amount) + '</span><span class="tabular" style="color:var(--text-subtle);">' + formatDateTimeFull(p.paidAt) + '</span></div>';
-        }).join("") + '</div>';
-    }
-
-    return '<div class="item-card ' + (done ? "settled" : "active-debt") + '">' +
-      '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;"><div>' +
-      '<div style="font-size:15px;font-weight:800;">' + esc(d.name) + '</div>' +
-      '<div class="meta-pills">' +
-      (d.monthlyInterestRate > 0 ? '<span class="rate">Lãi ' + d.monthlyInterestRate + '%/tháng</span>' : '') +
-      (d.dueDate ? '<span class="due">Hạn ' + fmtDate(d.dueDate) + ' • ' + esc(d.dueTime || "09:00") + '</span>' : '') +
-      (d.recurrence === "monthly" ? '<span>Hàng tháng</span>' : '') + '</div></div>' +
-      '<button type="button" id="' + bid + '" class="btn btn-soft-red btn-xs" onclick="armedAction(\'' + bid + '\', function(){deleteDebtById(\'' + d.id + '\');}, \'Xóa?\')">✕</button></div>' +
-      (cd ? '<div><span data-countdown-debt-id="' + d.id + '" class="' + cd.cls + '">' + cd.text + '</span></div>' : '') +
-      '<div style="display:flex;justify-content:space-between;align-items:baseline;">' +
-      '<span class="tabular ' + (done ? "text-green" : "text-red") + '" style="font-size:21px;font-weight:900;">' + (done ? "0 đ (Đã trả xong)" : fmtNegVND(d.remaining)) + '</span>' +
-      '<span class="tabular" style="font-size:12px;color:var(--text-subtle);">/ ' + fmtNegVND(d.principal) + '</span></div>' +
-      '<div><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + (done ? "#059669" : "#2563eb") + ';"></div></div>' +
-      '<div style="font-size:11px;color:var(--text-subtle);margin-top:3px;">Đã trả ' + pct + '% (' + fmtVND(paid) + ')</div></div>' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-      (!done ? '<button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="togglePayBox(\'' + d.id + '\')">Trả nợ</button>' : '') +
-      '<button type="button" class="btn btn-soft btn-sm" onclick="toggleEditDebtBox(\'' + d.id + '\')">Chỉnh giờ nhắc</button>' +
-      (!done && d.dueDate ? '<button type="button" class="btn btn-soft-primary btn-sm" onclick="downloadDebtICS(\'' + d.id + '\')">Tải lịch (.ics)</button>' : '') +
-      (!done && d.recurrence === "monthly" && d.dueDate ? '<button type="button" class="btn btn-soft-amber btn-sm" onclick="uiAdvancePeriod(\'' + d.id + '\')">Chuyển kỳ sau</button>' : '') +
-      '</div>' + extra + payHistHtml + '</div>';
-  }
-
-  document.getElementById("activeDebtList").innerHTML = active.length
-    ? active.map(function (d) { return cardHtml(d, false); }).join("")
-    : '<div class="empty" style="grid-column:1/-1;">Chưa có khoản nợ nào đang âm tiền.</div>';
-  document.getElementById("settledDebtWrap").classList.toggle("hidden", !settled.length);
-  document.getElementById("settledDebtList").innerHTML = settled.map(function (d) { return cardHtml(d, true); }).join("");
-  renderSimulator();
-}
-
-function simulatePlan(debts, budget, mode) {
-  var list = debts.map(function (d) { return { name: d.name, bal: d.remaining, r: (d.monthlyInterestRate || 0) / 100 }; });
-  var months = 0, totalInt = 0;
-  while (list.some(function (x) { return x.bal > 0; }) && months < 600) {
-    months++;
-    for (var i = 0; i < list.length; i++) {
-      if (list[i].bal > 0 && list[i].r > 0) { var it = list[i].bal * list[i].r; list[i].bal += it; totalInt += it; }
-    }
-    list.sort(function (a, b) {
-      if (a.bal <= 0) return 1; if (b.bal <= 0) return -1;
-      return mode === "avalanche" ? (b.r - a.r || a.bal - b.bal) : (a.bal - b.bal);
-    });
-    var rem = budget;
-    for (var j = 0; j < list.length; j++) {
-      if (list[j].bal <= 0 || rem <= 0) continue;
-      var p = Math.min(list[j].bal, rem); list[j].bal -= p; rem -= p;
-    }
-  }
-  return { months: months, totalInt: Math.round(totalInt), stuck: months >= 600 };
-}
-
-function renderSimulator() {
-  var out = document.getElementById("simOutput");
-  var active = state.debts.filter(function (d) { return d.remaining > 0; });
-  if (!active.length) { out.innerHTML = '<div class="empty">Chưa có nợ đang âm để mô phỏng.</div>'; return; }
-  var r = parseMoneyExpression(document.getElementById("simBudget").value, state.settings);
-  if (!r.ok || r.value <= 0) { out.innerHTML = '<div class="empty">Nhập ngân sách trả nợ hợp lệ.</div>'; return; }
-  var av = simulatePlan(active, r.value, "avalanche"), sb = simulatePlan(active, r.value, "snowball");
-  function box(title, desc, res, cls) {
-    return '<div class="sim-card ' + cls + '"><div style="font-size:13px;font-weight:800;">' + title + '</div>' +
-      '<div style="font-size:11px;color:var(--text-subtle);margin-bottom:4px;">' + desc + '</div>' +
-      (res.stuck ? '<div class="text-red" style="font-size:12px;font-weight:700;">Ngân sách không đủ trả lãi!</div>' :
-        '<div class="tabular" style="font-size:16px;font-weight:900;">' + res.months + ' tháng tất toán</div>' +
-        '<div class="tabular" style="font-size:12px;">Tổng lãi ước tính: <strong>' + fmtVND(res.totalInt) + '</strong></div>') + '</div>';
-  }
-  out.innerHTML = '<div class="sim-grid">' + box("Avalanche (lãi cao trước)", "Tối ưu tiết kiệm tiền lãi", av, "") +
-    box("Snowball (nợ nhỏ trước)", "Xóa nhanh từng khoản nhỏ", sb, "snow") + '</div>';
-}
-
-/* =========================================================================
- * 11. TAB 4: MÁY TÍNH & QUY ƯỚC
- * ========================================================================= */
-function runCalc() {
-  var raw = document.getElementById("calcInput").value;
-  var valEl = document.getElementById("calcVal"), metaEl = document.getElementById("calcMeta"), warnEl = document.getElementById("calcWarn");
-  if (!raw.trim()) { valEl.textContent = "0 đ"; valEl.style.color = "var(--primary)"; metaEl.textContent = "Nhập biểu thức để tính tức thì."; warnEl.classList.add("hidden"); lastCalc = null; return; }
-  var r = parseMoneyExpression(raw, state.settings);
-  if (!r.ok) { valEl.textContent = "Chưa hợp lệ"; valEl.style.color = "var(--red)"; metaEl.textContent = r.error + " · " + r.elapsedMs + " ms"; warnEl.classList.add("hidden"); lastCalc = null; return; }
-  lastCalc = { raw: raw, value: r.value };
-  valEl.textContent = r.display; valEl.style.color = "var(--primary)";
-  metaEl.textContent = "Thời gian xử lý: " + r.elapsedMs + " ms";
-  warnEl.textContent = r.warnings.length ? ("⚠ " + r.warnings.join(" · ")) : "";
-  warnEl.classList.toggle("hidden", !r.warnings.length);
-}
-function appendCalc(txt) { document.getElementById("calcInput").value += txt; runCalc(); }
-function copyCalc() {
-  if (!lastCalc) { toast("Chưa có kết quả!", "err"); return; }
-  var ta = document.createElement("textarea"); ta.value = String(lastCalc.value); ta.style.position = "fixed"; ta.style.opacity = "0";
-  document.body.appendChild(ta); ta.select();
-  try { document.execCommand("copy"); toast("Đã copy " + fmtVND(lastCalc.value), "ok"); } catch (e) {}
-  ta.remove();
-}
-function sendCalcTo(target) {
-  if (!lastCalc) { toast("Chưa có kết quả!", "err"); return; }
-  if (target === "debt") { switchTab("debt"); document.getElementById("debtAmount").value = String(lastCalc.value); updatePreview("debtAmount", "debtPreview", "debtError", "debt"); }
-  else if (target === "savings") { switchTab("savings"); document.getElementById("savTarget").value = String(lastCalc.value); updatePreview("savTarget", "savTargetPreview", "savTargetError", "teal"); }
-  else { switchTab("cashflow"); setTxType(target); document.getElementById("txAmount").value = String(lastCalc.value); updatePreview("txAmount", "txPreview", "txError", ""); }
-}
-function saveCalcHistory() {
-  if (!lastCalc) return;
-  state.calcHistory.unshift({ raw: lastCalc.raw, value: lastCalc.value, date: todayStr() });
-  state.calcHistory = state.calcHistory.slice(0, 10);
-  saveState(); renderCalcHistory(); toast("Đã lưu phép tính!", "ok");
-}
-function clearCalcHistory() { state.calcHistory = []; saveState(); renderCalcHistory(); }
-function renderCalcHistory() {
-  var el = document.getElementById("calcHistoryList");
-  if (!state.calcHistory.length) { el.innerHTML = '<div class="empty">Chưa có lịch sử.</div>'; return; }
-  el.innerHTML = state.calcHistory.map(function (h, i) {
-    return '<div class="tx-row" style="cursor:pointer;" onclick="document.getElementById(\'calcInput\').value=state.calcHistory[' + i + '].raw;runCalc();">' +
-      '<div class="tx-left"><div class="tx-cat">' + esc(h.raw) + '</div></div>' +
-      '<div class="tx-amt tabular text-primary">= ' + fmtVND(h.value) + '</div></div>';
-  }).join("");
-}
-function saveSettings() {
-  state.settings.litValue = Number(document.getElementById("cfgLit").value) || 100000;
-  state.settings.xiValue = Number(document.getElementById("cfgXi").value) || 100000;
-  state.settings.soundEnabled = document.getElementById("cfgSound").checked;
-  saveState(); runCalc(); renderReminderBanner(); toast("Đã lưu cài đặt!", "ok");
-}
-
-/* =========================================================================
- * 12. TAB 5: SAO LƯU, PWA FILES, DỮ LIỆU MẪU & 33 BÀI KIỂM THỬ
+ * 12. TAB 5: SAO LƯU & DỮ LIỆU
  * ========================================================================= */
 function downloadBlob(content, filename, mime) {
   var blob = new Blob([content], { type: mime });
   var u = URL.createObjectURL(blob), a = document.createElement("a");
   a.href = u; a.download = filename; a.click(); URL.revokeObjectURL(u);
-}
-
-function downloadManifestJSON() {
-  var manifest = {
-    name: "Sổ Tiền & Nợ",
-    short_name: "Sổ Tiền & Nợ",
-    description: "Quản lý thu chi, tiết kiệm và nhắc nợ offline 100%",
-    start_url: "./index.html",
-    display: "standalone",
-    background_color: "#f4f6f9",
-    theme_color: "#2563eb",
-    icons: [{
-      src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='280' font-weight='bold'%3E%E2%82%AB%3C/text%3E%3C/svg%3E",
-      sizes: "512x512", type: "image/svg+xml", purpose: "any maskable"
-    }]
-  };
-  downloadBlob(JSON.stringify(manifest, null, 2), "manifest.json", "application/json");
-  toast("Đã tải manifest.json!", "ok");
-}
-
-function downloadServiceWorkerJS() {
-  var swCode = [
-    'const CACHE_NAME = "so-tien-no-v4";',
-    'const ASSETS = ["./", "./index.html", "./manifest.json"];',
-    'self.addEventListener("install", e => {',
-    '  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));',
-    '});',
-    'self.addEventListener("activate", e => {',
-    '  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim()));',
-    '});',
-    'self.addEventListener("fetch", e => {',
-    '  e.respondWith(caches.match(e.request).then(res => res || fetch(e.request)));',
-    '});'
-  ].join("\n");
-  downloadBlob(swCode, "sw.js", "application/javascript");
-  toast("Đã tải sw.js!", "ok");
 }
 
 function exportJSON() {
@@ -2827,131 +2252,9 @@ function exportCSV() {
   toast("Đã xuất file CSV (UTF-8)!", "ok");
 }
 
-function loadSampleData() {
-  var now = new Date(), t = todayStr(), tomStr = offsetDateStr(1);
-  var soonDate = new Date(now.getTime() + 2 * 3600 * 1000);
-  var soonYmd = soonDate.getFullYear() + "-" + pad2(soonDate.getMonth() + 1) + "-" + pad2(soonDate.getDate());
-  var soonHm = pad2(soonDate.getHours()) + ":" + pad2(soonDate.getMinutes());
-  var d1 = genId(), d2 = genId(), s1 = genId(), s2 = genId();
-
-  state.initialCapital = 10000000;
-  state.transactions = [
-    { id: genId(), type: "expense", amount: 100000, category: "Ăn uống", note: "Dự chi ngày mai", txDate: tomStr, createdAt: now.toISOString(), debtId: "", savingsId: "" },
-    { id: genId(), type: "income", amount: 15000000, category: "Lương", note: "Lương tháng", txDate: t, createdAt: now.toISOString(), debtId: "", savingsId: "" },
-    { id: genId(), type: "expense", amount: 75000, category: "Ăn uống", note: "Ăn sáng + cafe", txDate: t, createdAt: now.toISOString(), debtId: "", savingsId: "" }
-  ];
-  state.debts = [
-    { id: d1, name: "Thẻ tín dụng", principal: 10000000, remaining: 10000000, monthlyInterestRate: 2.5, dueDate: soonYmd, dueTime: soonHm, recurrence: "monthly", remindBeforeHours: 24, note: "Sắp đến hạn", createdAt: now.toISOString(), payments: [] },
-    { id: d2, name: "Nợ anh Nam", principal: 5000000, remaining: 4000000, monthlyInterestRate: 0, dueDate: tomStr, dueTime: "18:00", recurrence: "once", remindBeforeHours: 24, note: "", createdAt: now.toISOString(), payments: [{ id: genId(), txId: "sample", amount: 1000000, paidAt: now.toISOString() }] }
-  ];
-  state.savings = [
-    { id: s1, name: "Mua xe máy", target: 20000000, saved: 5000000, targetDate: offsetDateStr(180), note: "Tích góp hàng tháng", createdAt: now.toISOString(), history: [{ id: genId(), txId: "", kind: "deposit", amount: 5000000, at: now.toISOString(), note: "Số dư ban đầu" }] },
-    { id: s2, name: "Quỹ dự phòng", target: 10000000, saved: 2500000, targetDate: offsetDateStr(90), note: "", createdAt: now.toISOString(), history: [{ id: genId(), txId: "", kind: "deposit", amount: 2500000, at: now.toISOString(), note: "Số dư ban đầu" }] }
-  ];
-  saveState(); renderAll();
-  toast("Đã nạp dữ liệu mẫu (Tiết kiệm + Nợ nhắc hạn + Dự chi)!", "ok");
-}
-
 function resetAllData() {
   state.initialCapital = 0; state.transactions = []; state.debts = []; state.savings = []; state.calcHistory = [];
   saveState(); renderAll(); toast("Đã xóa toàn bộ dữ liệu.");
-}
-
-function runSelfTest() {
-  var cfg = { litValue: 100000, xiValue: 100000 };
-  var parserCases = [
-    ["32tr", true, 32000000], ["32 tr", true, 32000000], ["32tr5", true, 32500000],
-    ["10tr", true, 10000000], ["-10tr", true, -10000000], ["10.000.000", true, 10000000],
-    ["10,5tr", true, 10500000], ["1củ5", true, 1500000], ["1tỏi2", true, 1200000000],
-    ["2k5", true, 2500], ["10tr rưỡi", true, 10500000], ["nửa củ", true, 500000],
-    ["nửa lít", true, 50000], ["ba mươi hai triệu", true, 32000000], ["mười triệu", true, 10000000],
-    ["200k / 3", true, 66667], ["100k + 10%", true, 110000], ["32tr+++", false, 0]
-  ];
-  var tStart = nowMs(), pass = 0, rows = [];
-  parserCases.forEach(function (c) {
-    var r = parseMoneyExpression(c[0], cfg);
-    var ok = c[1] ? (r.ok && r.value === c[2]) : !r.ok;
-    if (ok) pass++;
-    rows.push('<tr><td><code>' + esc(c[0]) + '</code></td><td class="tabular">' + (c[1] ? fmtVND(c[2]) : "Báo lỗi") + '</td><td class="tabular">' + (r.ok ? fmtVND(r.value) : "Lỗi") + '</td><td class="tabular">' + r.elapsedMs + '</td><td class="' + (ok ? "pass" : "fail") + '">' + (ok ? "PASS" : "FAIL") + '</td></tr>');
-  });
-
-  function pushTest(label, exp, act, ok, t0) {
-    if (ok) pass++;
-    rows.push('<tr><td>' + esc(label) + '</td><td>' + esc(exp) + '</td><td>' + esc(act) + '</td><td class="tabular">' + (nowMs() - t0).toFixed(2) + '</td><td class="' + (ok ? "pass" : "fail") + '">' + (ok ? "PASS" : "FAIL") + '</td></tr>');
-  }
-
-  var t0, tmp, r1, tot, cmd;
-  // 6 test luồng nợ
-  t0 = nowMs(); tmp = { initialCapital: 20000000, settings: cfg, transactions: [], debts: [], savings: [] };
-  r1 = addDebtRecord(tmp, { name: "", rawAmount: "10tr" }); tot = computeTotals(tmp);
-  pushTest('Thêm nợ "10tr" trống tên', "10.000.000 đ", fmtVND(tot.totalDebt), r1.ok && tot.totalDebt === 10000000, t0);
-
-  t0 = nowMs(); tmp = { initialCapital: 0, settings: cfg, transactions: [], debts: [], savings: [] };
-  r1 = addDebtRecord(tmp, { name: "Nợ âm", rawAmount: "-10tr" }); tot = computeTotals(tmp);
-  pushTest('Thêm nợ "-10tr" chuẩn hóa dương', "10.000.000 đ", fmtVND(tot.totalDebt), r1.ok && tot.totalDebt === 10000000, t0);
-
-  t0 = nowMs(); tmp = { initialCapital: 20000000, settings: cfg, transactions: [], debts: [], savings: [] };
-  r1 = addDebtRecord(tmp, { name: "Thẻ", rawAmount: "10tr" }); repayDebt(tmp, r1.debt.id, "2tr5", ""); tot = computeTotals(tmp);
-  pushTest('Trả nợ "2tr5" không trùng chi', "Dư 7,5tr · Chi 0 đ", fmtVND(r1.debt.remaining) + " · " + fmtVND(tot.totalExpense), r1.debt.remaining === 7500000 && tot.totalExpense === 0, t0);
-
-  t0 = nowMs(); cmd = parseQuickCommand("nợ 10tr tiền thẻ", tmp);
-  pushTest('Ghi nhanh "nợ 10tr tiền thẻ"', "debt_new", cmd.kind, cmd.kind === "debt_new", t0);
-
-  t0 = nowMs(); var nowTs = new Date(2026, 11, 22, 10, 0, 0).getTime();
-  var cdOver = computeCountdown({ dueDate: "2026-12-22", dueTime: "09:00", remindBeforeHours: 24 }, nowTs);
-  pushTest("Đồng hồ trạng thái QUÁ HẠN", "overdue", cdOver ? cdOver.status : "null", Boolean(cdOver && cdOver.status === "overdue"), t0);
-
-  t0 = nowMs();
-  var cdSoon = computeCountdown({ dueDate: "2026-12-23", dueTime: "09:00", remindBeforeHours: 24 }, nowTs);
-  pushTest("Đồng hồ trạng thái SẮP ĐẾN HẠN", "soon", cdSoon ? cdSoon.status : "null", Boolean(cdSoon && cdSoon.status === "soon"), t0);
-
-  // 2 test dấu thời gian & lưu trữ
-  t0 = nowMs(); var normTx = normalizeTx({ type: "expense", amount: 100000, txDate: "2026-12-23", createdAt: "2026-12-22T08:00:00.000Z" });
-  pushTest("Timestamp txDate khác createdAt", "2026-12-23", normTx.txDate, normTx.txDate === "2026-12-23" && normTx.createdAt.indexOf("2026-12-22") === 0, t0);
-
-  t0 = nowMs(); var probeOk = safeSetItem("__st_self_test__", "ok") || memoryStore["__st_self_test__"] === "ok";
-  pushTest("Lưu thời gian thực / RAM fallback", "true", String(probeOk), probeOk, t0);
-
-  // 7 test mới: Ghi nhanh TRẢ NỢ, Ghi nhanh TIẾT KIỆM, khớp tên, Tài sản ròng
-  t0 = nowMs(); tmp = { initialCapital: 20000000, settings: cfg, transactions: [], debts: [], savings: [] };
-  addDebtRecord(tmp, { name: "Thẻ tín dụng", rawAmount: "10tr" });
-  cmd = parseQuickCommand("trả nợ 2tr", tmp);
-  pushTest('Ưu tiên "trả nợ 2tr" không nhầm tạo nợ', "debt_repay", cmd.kind, cmd.kind === "debt_repay", t0);
-
-  t0 = nowMs();
-  var qRepay = executeQuickCommand(tmp, "trả nợ thẻ tín dụng 2tr", "", todayStr());
-  tot = computeTotals(tmp);
-  pushTest('Ghi nhanh "trả nợ thẻ tín dụng 2tr"', "Dư nợ 8tr", fmtVND(tot.totalDebt), qRepay.ok && tot.totalDebt === 8000000 && tot.cashBalance === 18000000, t0);
-
-  t0 = nowMs();
-  addSavingsGoal(tmp, { name: "Mua xe", rawTarget: "20tr", rawInitial: "0" });
-  cmd = parseQuickCommand("tiết kiệm mua xe 2tr", tmp);
-  pushTest('Khớp tên mục tiêu "tiết kiệm mua xe 2tr"', "Mua xe", cmd.matchedGoal ? cmd.matchedGoal.name : "null", cmd.kind === "savings_deposit" && cmd.matchedGoal && cmd.matchedGoal.name === "Mua xe", t0);
-
-  t0 = nowMs();
-  var qSav = executeQuickCommand(tmp, "tiết kiệm mua xe 2tr", "", todayStr());
-  tot = computeTotals(tmp);
-  pushTest('Cộng quỹ tiết kiệm & trừ dần còn thiếu', "Đã nạp 2tr · Thiếu 18tr", fmtVND(tot.totalSavings) + " · " + fmtVND(tot.totalSavingsRemain), qSav.ok && tot.totalSavings === 2000000 && tot.totalSavingsRemain === 18000000, t0);
-
-  t0 = nowMs();
-  var qTk = executeQuickCommand(tmp, "tk 500k", "", todayStr());
-  tot = computeTotals(tmp);
-  pushTest('Tiền tố "tk 500k" cộng vào tiết kiệm', "2.500.000 đ", fmtVND(tot.totalSavings), qTk.ok && tot.totalSavings === 2500000, t0);
-
-  t0 = nowMs();
-  // Kiểm tra Tài sản ròng = Khả dụng (15.5tr) + Tiết kiệm (2.5tr) - Tổng nợ (8tr) = 10tr
-  pushTest("Công thức Tài sản ròng không tính trùng", "10.000.000 đ", fmtVND(tot.netWorth), tot.cashBalance === 15500000 && tot.netWorth === 10000000, t0);
-
-  t0 = nowMs();
-  var wRes = withdrawSavings(tmp, tmp.savings[0].id, "500k", todayStr());
-  tot = computeTotals(tmp);
-  pushTest("Rút tiết kiệm 500k hoàn về khả dụng", "Khả dụng 16tr · TK 2tr", fmtVND(tot.cashBalance) + " · " + fmtVND(tot.totalSavings), wRes.ok && tot.cashBalance === 16000000 && tot.totalSavings === 2000000, t0);
-
-  var totalTests = parserCases.length + 15;
-  document.getElementById("selfTestSummary").innerHTML =
-    '<span class="' + (pass === totalTests ? "pass" : "fail") + '">Kết quả: ' + pass + '/' + totalTests + ' PASS · Tổng thời gian: ' + (nowMs() - tStart).toFixed(2) + ' ms</span>';
-  document.getElementById("selfTestBody").innerHTML = rows.join("");
-  document.getElementById("selfTestWrap").classList.remove("hidden");
 }
 
 /* =========================================================================
