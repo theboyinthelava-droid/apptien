@@ -1,0 +1,3001 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sổ Tiền &amp; Nợ">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='36' font-weight='bold'%3E%E2%82%AB%3C/text%3E%3C/svg%3E">
+<title>Sổ Tiền &amp; Nợ — Tiết Kiệm, Thời Gian Thực &amp; Nhắc Nợ</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #e2e8f0;
+    --text: #111827;
+    --text-muted: #4b5563;
+    --text-subtle: #6b7280;
+    --border: #cbd5e1;
+    --border-light: #e5e7eb;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --primary-border: #bfdbfe;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --green-border: #a7f3d0;
+    --teal: #0d9488;
+    --teal-dark: #115e59;
+    --teal-soft: #f0fdfa;
+    --teal-border: #99f6e4;
+    --red: #dc2626;
+    --red-dark: #991b1b;
+    --red-soft: #fef2f2;
+    --red-border: #fecaca;
+    --amber: #d97706;
+    --amber-dark: #92400e;
+    --amber-soft: #fffbeb;
+    --amber-border: #fde68a;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font);
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, input, select, textarea { font-family: inherit; color: inherit; }
+  button { cursor: pointer; border: none; background: none; }
+  input, select, textarea { font-size: 16px; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .tabular { font-variant-numeric: tabular-nums; }
+  .hidden { display: none !important; }
+  .text-green { color: var(--green); }
+  .text-teal { color: var(--teal); }
+  .text-red { color: var(--red); }
+  .text-primary { color: var(--primary); }
+  .text-amber { color: var(--amber); }
+
+  /* Global Banners */
+  .top-banner {
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  #globalErrorBanner { background: #fef2f2; border-bottom: 2px solid var(--red); color: var(--red-dark); }
+  #ramFallbackBanner { background: var(--amber-soft); border-bottom: 1px solid var(--amber-border); color: var(--amber-dark); }
+
+  .container { max-width: 1180px; margin: 0 auto; padding: 0 14px; }
+  .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* Header */
+  header.topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-light);
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--primary); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-weight: 900; font-size: 19px;
+  }
+  .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+  .brand-sub { font-size: 12px; color: var(--text-subtle); }
+
+  .header-status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .clock-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 800;
+    padding: 5px 10px; border-radius: 999px;
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .pill-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 700;
+    padding: 5px 10px; border-radius: 999px;
+    background: var(--green-soft); color: var(--green);
+    border: 1px solid var(--green-border);
+  }
+  .pill-badge.warn { background: var(--amber-soft); color: var(--amber-dark); border-color: var(--amber-border); }
+  .pill-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+  /* Main */
+  main { flex: 1; padding: 14px 0 36px; }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+
+  /* KPI Grid - 5 Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 1080px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 420px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius);
+    padding: 12px 13px;
+    box-shadow: var(--shadow-sm);
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .kpi-card.danger { border: 1.5px solid var(--red-border); background: #fffafa; }
+  .kpi-card.savings { border: 1.5px solid var(--teal-border); background: #f8fffe; }
+  .kpi-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .kpi-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-subtle); }
+  .kpi-card.danger .kpi-label { color: var(--red); }
+  .kpi-card.savings .kpi-label { color: var(--teal); }
+  .kpi-val { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; word-break: break-word; }
+  .kpi-sub { font-size: 11px; color: var(--text-subtle); display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+
+  #capitalInlineForm {
+    margin-top: 8px; padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+
+  /* Debt Reminder Banner */
+  .reminder-banner {
+    background: var(--amber-soft);
+    border: 1.5px solid var(--amber-border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .reminder-banner.overdue { background: var(--red-soft); border-color: var(--red-border); }
+  .reminder-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .reminder-title { font-size: 14px; font-weight: 800; color: var(--amber-dark); }
+  .reminder-banner.overdue .reminder-title { color: var(--red-dark); }
+  .reminder-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 8px 10px; background: rgba(255, 255, 255, 0.85);
+    border-radius: 10px; border: 1px solid rgba(0, 0, 0, 0.06);
+  }
+
+  /* Countdown Badge */
+  .countdown-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 9px;
+    font-size: 12px; font-weight: 800; border: 1px solid transparent;
+    width: fit-content; max-width: 100%;
+  }
+  .cd-normal { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+  .cd-soon { background: var(--amber-soft); color: var(--amber-dark); border-color: var(--amber-border); }
+  .cd-overdue { background: var(--red); color: #ffffff; border-color: var(--red-dark); }
+
+  /* Tabs */
+  .tabs-bar {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius);
+    padding: 5px;
+    display: flex; gap: 6px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    box-shadow: var(--shadow-sm);
+  }
+  .tabs-bar::-webkit-scrollbar { height: 0; display: none; }
+  .tab-btn {
+    flex: 1 0 auto;
+    min-height: 44px; padding: 8px 14px;
+    border-radius: 10px; font-size: 13px; font-weight: 700;
+    color: var(--text-muted);
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    white-space: nowrap;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; }
+  .tab-badge { font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: var(--red); color: #fff; }
+  .tab-badge.teal { background: var(--teal); }
+  .tab-btn.active .tab-badge { background: rgba(255, 255, 255, 0.28); }
+
+  /* Cards & Grids */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .bar { width: 4px; height: 17px; border-radius: 4px; background: var(--primary); flex-shrink: 0; }
+  .bar.red { background: var(--red); }
+  .bar.green { background: var(--green); }
+  .bar.teal { background: var(--teal); }
+  .bar.amber { background: var(--amber); }
+  .card-desc { font-size: 12px; color: var(--text-subtle); margin-bottom: 12px; }
+
+  .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+  .col-5 { grid-column: span 5; }
+  .col-7 { grid-column: span 7; }
+  @media (max-width: 880px) { .col-5, .col-7 { grid-column: span 12; } }
+
+  /* Forms */
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .field label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 480px) { .field-row { grid-template-columns: 1fr; } }
+
+  .input, .select {
+    width: 100%; min-height: 44px; padding: 10px 12px;
+    border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: 16px;
+  }
+  .input:focus, .select:focus { background: #fff; border-color: var(--primary); }
+  .input-money { font-weight: 700; }
+  .input-lg { font-size: 18px; font-weight: 700; min-height: 50px; }
+
+  .inline-error { color: var(--red); font-size: 12px; font-weight: 700; margin-top: 2px; }
+
+  /* Live Preview */
+  .live-preview {
+    margin-top: 2px; padding: 8px 10px; border-radius: 9px;
+    font-size: 13px; background: var(--primary-soft);
+    border: 1px solid var(--primary-border); color: var(--primary);
+    font-weight: 700; min-height: 36px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .live-preview.debt, .live-preview.err { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+  .live-preview.teal { background: var(--teal-soft); border-color: var(--teal-border); color: var(--teal-dark); }
+  .live-preview.warn { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber-dark); }
+
+  .quick-target-box {
+    margin-top: 8px; padding: 10px 12px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+
+  /* Buttons */
+  .btn {
+    min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 0 14px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 700;
+  }
+  .btn:active { opacity: 0.85; }
+  .btn-block { width: 100%; }
+  .btn-sm { min-height: 38px; padding: 0 12px; font-size: 13px; border-radius: 8px; }
+  .btn-xs { min-height: 32px; padding: 0 9px; font-size: 12px; border-radius: 7px; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-soft { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-soft-primary { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+  .btn-soft-red { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-border); }
+  .btn-soft-green { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-border); }
+  .btn-soft-teal { background: var(--teal-soft); color: var(--teal-dark); border: 1px solid var(--teal-border); }
+  .btn-soft-amber { background: var(--amber-soft); color: var(--amber-dark); border: 1px solid var(--amber-border); }
+  .btn-confirm-armed { background: var(--amber) !important; color: #fff !important; border-color: var(--amber) !important; }
+
+  /* Chips */
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip {
+    min-height: 36px; padding: 0 10px; border-radius: 8px;
+    font-size: 12px; font-weight: 700;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted);
+  }
+  .chip:active { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
+  .chip.clear { color: var(--red); background: var(--red-soft); border-color: var(--red-border); margin-left: auto; }
+
+  /* Segmented Control */
+  .seg {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    padding: 4px; background: var(--surface-2);
+    border: 1px solid var(--border-light); border-radius: 11px; margin-bottom: 12px;
+  }
+  .seg-btn { min-height: 42px; border-radius: 8px; font-size: 14px; font-weight: 700; color: var(--text-subtle); }
+  .seg-btn.active-exp { background: #fff; color: var(--red); box-shadow: var(--shadow-sm); }
+  .seg-btn.active-inc { background: #fff; color: var(--green); box-shadow: var(--shadow-sm); }
+
+  /* Stats & Bars */
+  .mini-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .mini-stats-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 640px) { .mini-stats-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 480px) { .mini-stats { grid-template-columns: 1fr; } }
+  .mini-stat { padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border-light); }
+  .mini-stat.green { background: var(--green-soft); border-color: var(--green-border); }
+  .mini-stat.teal { background: var(--teal-soft); border-color: var(--teal-border); }
+  .mini-stat.red { background: var(--red-soft); border-color: var(--red-border); }
+  .mini-stat.amber { background: var(--amber-soft); border-color: var(--amber-border); }
+  .mini-stat .lbl { font-size: 11px; font-weight: 700; color: var(--text-subtle); }
+  .mini-stat.green .lbl { color: var(--green); }
+  .mini-stat.teal .lbl { color: var(--teal-dark); }
+  .mini-stat.red .lbl { color: var(--red); }
+  .mini-stat.amber .lbl { color: var(--amber-dark); }
+  .mini-stat .val { font-size: 15px; font-weight: 800; margin-top: 2px; }
+
+  .bar-list { display: flex; flex-direction: column; gap: 10px; }
+  .bar-item-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; gap: 8px; }
+  .bar-track { height: 9px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--primary); }
+
+  /* Daily Grouped History */
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .filter-bar .input, .filter-bar .select { flex: 1; min-width: 130px; }
+
+  .day-group {
+    border: 1px solid var(--border-light); border-radius: 12px;
+    overflow: hidden; margin-bottom: 12px; background: var(--surface);
+  }
+  .day-group-head {
+    background: var(--surface-2); padding: 9px 12px; border-bottom: 1px solid var(--border-light);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 13px; font-weight: 800;
+  }
+  .day-badge {
+    font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    background: var(--primary-soft); color: var(--primary); margin-left: 6px;
+  }
+  .day-badge.future { background: var(--amber-soft); color: var(--amber-dark); }
+  .day-group-totals { display: flex; gap: 10px; font-size: 12px; font-weight: 700; flex-wrap: wrap; }
+
+  .tx-list { display: flex; flex-direction: column; }
+  .tx-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; border-bottom: 1px solid var(--border-light);
+  }
+  .tx-row:last-child { border-bottom: none; }
+  .tx-left { min-width: 0; flex: 1; }
+  .tx-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .tag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+  .tag-exp { background: var(--red-soft); color: var(--red); }
+  .tag-inc { background: var(--green-soft); color: var(--green); }
+  .tag-debt { background: var(--primary-soft); color: var(--primary); }
+  .tag-sav { background: var(--teal-soft); color: var(--teal-dark); }
+  .tx-cat { font-size: 14px; font-weight: 700; }
+  .tx-note { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .tx-ts {
+    display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 600;
+    color: var(--text-subtle); background: var(--surface-2);
+    border: 1px solid var(--border-light); padding: 1px 7px; border-radius: 6px;
+  }
+  .tx-ts.diff-day { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber-dark); }
+  .tx-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .tx-amt { font-size: 14px; font-weight: 800; }
+
+  /* Debt & Savings Cards */
+  .card-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 740px) { .card-grid-2 { grid-template-columns: 1fr; } }
+
+  .item-card {
+    background: var(--surface); border: 1.5px solid var(--border-light);
+    border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow-sm);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .item-card.active-debt { border-color: var(--red-border); background: #fffcfc; }
+  .item-card.settled { border-color: var(--green-border); background: #f8fffb; }
+  .item-card.savings-card { border-color: var(--teal-border); background: #f8fffe; }
+  .item-card.savings-done { border-color: var(--green-border); background: #f0fdf4; }
+
+  .sav-tri {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+    background: var(--surface-2); border: 1px solid var(--border-light); border-radius: 10px; padding: 8px;
+  }
+  .sav-tri-cell .lbl { font-size: 11px; color: var(--text-subtle); font-weight: 700; }
+  .sav-tri-cell .val { font-size: 13px; font-weight: 800; margin-top: 2px; word-break: break-word; }
+
+  .meta-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; font-size: 11px; }
+  .meta-pills span { background: var(--surface-2); border: 1px solid var(--border-light); padding: 2px 6px; border-radius: 6px; color: var(--text-muted); }
+  .meta-pills span.rate { background: var(--red-soft); color: var(--red); border-color: var(--red-border); font-weight: 700; }
+  .meta-pills span.due { background: var(--amber-soft); color: var(--amber-dark); border-color: var(--amber-border); font-weight: 700; }
+  .meta-pills span.done-pill { background: var(--green-soft); color: var(--green); border-color: var(--green-border); font-weight: 800; }
+
+  .pay-box { background: var(--surface-2); border: 1px solid var(--border-light); border-radius: 10px; padding: 10px; }
+  .pay-history { border-top: 1px dashed var(--border); padding-top: 8px; font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
+
+  /* Tables & Calc */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border-light); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border-light); }
+  th { background: var(--surface-2); font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+
+  .calc-box { margin-top: 12px; padding: 14px; border-radius: 12px; background: var(--primary-soft); border: 1px solid var(--primary-border); }
+  .calc-val { font-size: 28px; font-weight: 900; color: var(--primary); word-break: break-word; }
+  .calc-meta { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  @media (max-width: 560px) { .sim-grid { grid-template-columns: 1fr; } }
+  .sim-card { padding: 12px; border-radius: 10px; border: 1px solid var(--primary-border); background: var(--primary-soft); }
+  .sim-card.snow { border-color: var(--green-border); background: var(--green-soft); }
+
+  .empty { text-align: center; padding: 20px 10px; font-size: 13px; color: var(--text-subtle); background: var(--surface-2); border: 1px dashed var(--border); border-radius: 10px; }
+  .pass { color: var(--green); font-weight: 800; }
+  .fail { color: var(--red); font-weight: 800; }
+
+  /* Toast */
+  #toastWrap {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    z-index: 90; display: flex; flex-direction: column; gap: 8px;
+    width: min(390px, calc(100vw - 24px)); pointer-events: none;
+  }
+  .toast {
+    padding: 12px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; color: #fff;
+    background: #111827; text-align: center; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.25);
+  }
+  .toast.ok { background: var(--green); }
+  .toast.err { background: var(--red); }
+
+  footer.foot {
+    text-align: center; font-size: 12px; color: var(--text-subtle);
+    padding: 14px; border-top: 1px solid var(--border-light); background: var(--surface);
+  }
+</style>
+</head>
+<body>
+
+<div id="globalErrorBanner" class="top-banner hidden" role="alert">
+  <span id="globalErrorText"></span>
+  <button type="button" class="btn btn-xs btn-soft" onclick="document.getElementById('globalErrorBanner').classList.add('hidden')">Đóng</button>
+</div>
+
+<div id="ramFallbackBanner" class="top-banner hidden" role="status">
+  <span>⚠ Chế độ RAM tạm (trình duyệt chặn lưu trữ) — Hãy xuất JSON trước khi thoát!</span>
+  <button type="button" class="btn btn-xs btn-soft" onclick="document.getElementById('ramFallbackBanner').classList.add('hidden')">Đã hiểu</button>
+</div>
+
+<div class="app-shell">
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">₫</div>
+        <div>
+          <h1>Sổ Tiền &amp; Nợ</h1>
+          <div class="brand-sub">Tiết kiệm · Nhắc nợ · Thời gian thực · Offline 100%</div>
+        </div>
+      </div>
+      <div class="header-status">
+        <span class="clock-pill tabular" id="liveHeaderClock">--/--/---- • --:--:--</span>
+        <span class="pill-badge tabular" id="saveStatusBadge"><span class="pill-dot"></span><span id="saveStatusText">Sẵn sàng</span></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container stack">
+    <!-- DASHBOARD 5 KPI CARDS -->
+    <section class="kpi-grid" aria-label="Tổng quan tài chính">
+      <div class="kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label">Vốn ban đầu</span>
+          <button type="button" class="btn btn-soft-primary btn-xs" onclick="toggleCapitalForm()">Sửa vốn</button>
+        </div>
+        <div id="kpiInitial" class="kpi-val tabular">0 đ</div>
+        <div class="kpi-sub">Số tiền khởi điểm</div>
+
+        <form id="capitalInlineForm" class="hidden" onsubmit="saveCapital(event)">
+          <input type="text" id="capitalInput" class="input input-money" placeholder="VD: 50tr, 5tr5, 10củ" autocomplete="off">
+          <div id="capitalPreview" class="live-preview hidden"></div>
+          <div id="capitalError" class="inline-error hidden"></div>
+          <div style="display:flex; gap:6px;">
+            <button type="submit" class="btn btn-primary btn-sm" style="flex:1;">Lưu vốn</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="toggleCapitalForm(false)">Đóng</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-head"><span class="kpi-label">Số dư khả dụng</span><span class="text-green">●</span></div>
+        <div id="kpiAvailable" class="kpi-val tabular text-green">0 đ</div>
+        <div class="kpi-sub">Vốn + Thu − Chi − Trả nợ − Nạp TK + Rút TK</div>
+      </div>
+
+      <div class="kpi-card savings">
+        <div class="kpi-head">
+          <span class="kpi-label">Quỹ tiết kiệm</span>
+          <button type="button" class="btn btn-soft-teal btn-xs" onclick="jumpToAddSavings()">+ Tiết kiệm</button>
+        </div>
+        <div id="kpiSavings" class="kpi-val tabular text-teal">0 đ</div>
+        <div class="kpi-sub"><span id="kpiSavingsRemain">Còn thiếu: 0 đ</span></div>
+      </div>
+
+      <div class="kpi-card danger">
+        <div class="kpi-head">
+          <span class="kpi-label">Tổng nợ đang âm</span>
+          <button type="button" class="btn btn-soft-red btn-xs" onclick="jumpToAddDebt()">+ Thêm nợ</button>
+        </div>
+        <div id="kpiDebt" class="kpi-val tabular text-red">0 đ</div>
+        <div class="kpi-sub"><span id="kpiDebtCount">0 khoản nợ</span><span class="text-red" style="font-weight:700;">Mục riêng</span></div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-head"><span class="kpi-label">Tài sản ròng</span><span class="text-primary">◆</span></div>
+        <div id="kpiNet" class="kpi-val tabular text-green">0 đ</div>
+        <div class="kpi-sub">Khả dụng + Tiết kiệm − Tổng nợ</div>
+      </div>
+    </section>
+
+    <!-- BANNER NHẮC NỢ NỔI -->
+    <section id="debtReminderBanner" class="reminder-banner hidden" aria-live="polite"></section>
+
+    <!-- 5 TABS -->
+    <nav class="tabs-bar" role="tablist">
+      <button type="button" class="tab-btn active" id="tabBtn-cashflow" onclick="switchTab('cashflow')">Thu Chi Hàng Ngày</button>
+      <button type="button" class="tab-btn" id="tabBtn-savings" onclick="switchTab('savings')">
+        Tiết Kiệm
+        <span id="savingsTabBadge" class="tab-badge teal hidden">0</span>
+      </button>
+      <button type="button" class="tab-btn" id="tabBtn-debt" onclick="switchTab('debt')">
+        Mục Âm Tiền / Nợ
+        <span id="debtTabBadge" class="tab-badge hidden">0</span>
+      </button>
+      <button type="button" class="tab-btn" id="tabBtn-calc" onclick="switchTab('calc')">Máy Tính &amp; Quy Ước</button>
+      <button type="button" class="tab-btn" id="tabBtn-backup" onclick="switchTab('backup')">Sao Lưu &amp; Dữ Liệu</button>
+    </nav>
+
+    <!-- ==================== TAB 1: THU CHI HÀNG NGÀY ==================== -->
+    <section id="tab-cashflow" class="stack">
+      <div class="card">
+        <div class="card-title"><span class="bar"></span>Ghi nhanh thông minh (4 chế độ tự động)</div>
+        <div class="card-desc">Tự nhận diện theo thứ tự ưu tiên: <strong>Trả nợ</strong> (<code>trả nợ 2tr</code>) → <strong>Tiết kiệm</strong> (<code>tiết kiệm 500k</code>, <code>tk 300k</code>) → <strong>Tạo nợ</strong> (<code>nợ 10tr</code>) → <strong>Thu/Chi</strong>.</div>
+        <form onsubmit="handleQuickSubmit(event)" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="quickInput" class="input" style="flex:1; min-width:210px;" placeholder="VD: trả nợ 2tr, tiết kiệm 500k, ăn sáng 45k + cafe 30k..." autocomplete="off">
+          <input type="date" id="quickDate" class="input" style="width:auto; min-width:145px;" title="Ngày giao dịch">
+          <button type="submit" class="btn btn-primary">Lưu nhanh</button>
+        </form>
+        <div id="quickPreview" class="live-preview hidden" style="margin-top:8px;"></div>
+        <div id="quickTargetBox" class="quick-target-box hidden">
+          <label id="quickTargetLabel" for="quickTargetSelect" style="font-size:12px; font-weight:700; color:var(--text-muted);"></label>
+          <select id="quickTargetSelect" class="select" onchange="updateQuickTargetHint()"></select>
+          <div id="quickTargetHint" class="tabular" style="font-size:12px; font-weight:700;"></div>
+        </div>
+        <div id="quickError" class="inline-error hidden"></div>
+        <div class="chip-row">
+          <button type="button" class="chip" onclick="fillQuick('trả nợ 2tr')">trả nợ 2tr</button>
+          <button type="button" class="chip" onclick="fillQuick('tiết kiệm 500k')">tiết kiệm 500k</button>
+          <button type="button" class="chip" onclick="fillQuick('nợ 10tr')">nợ 10tr</button>
+          <button type="button" class="chip" onclick="fillQuick('ăn sáng 45k + cafe 30k')">ăn sáng 45k + cafe 30k</button>
+          <button type="button" class="chip" onclick="fillQuick('lương 12tr')">lương 12tr</button>
+        </div>
+      </div>
+
+      <div class="grid-12">
+        <!-- Form thêm Thu/Chi -->
+        <div class="card col-5">
+          <div class="card-title"><span class="bar red" id="txBar"></span>Thêm giao dịch</div>
+          <div class="seg">
+            <button type="button" class="seg-btn active-exp" id="btnSegExp" onclick="setTxType('expense')">− Chi tiêu</button>
+            <button type="button" class="seg-btn" id="btnSegInc" onclick="setTxType('income')">+ Thu nhập</button>
+          </div>
+
+          <form onsubmit="handleTxSubmit(event)">
+            <div class="field">
+              <label for="txAmount">Số tiền / biểu thức *</label>
+              <input type="text" id="txAmount" class="input input-money" placeholder="VD: 100k, 32tr, 1củ5 + 25k" autocomplete="off">
+              <div id="txPreview" class="live-preview hidden"></div>
+              <div id="txError" class="inline-error hidden"></div>
+              <div class="chip-row">
+                <button type="button" class="chip" onclick="addChip('txAmount','20k')">+20k</button>
+                <button type="button" class="chip" onclick="addChip('txAmount','50k')">+50k</button>
+                <button type="button" class="chip" onclick="addChip('txAmount','100k')">+100k</button>
+                <button type="button" class="chip" onclick="addChip('txAmount','500k')">+500k</button>
+                <button type="button" class="chip" onclick="addChip('txAmount','1tr')">+1tr</button>
+                <button type="button" class="chip clear" onclick="clearField('txAmount','txPreview','txError')">Xóa</button>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="txCategory">Danh mục</label>
+                <select id="txCategory" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="txDate">Ngày chi tiêu / thu</label>
+                <input type="date" id="txDate" class="input" required>
+              </div>
+            </div>
+
+            <div class="field">
+              <div style="font-size:12px; color:var(--text-subtle);">
+                Thời gian nhập thực tế sẽ tự ghi: <strong class="tabular text-primary" id="txLiveStamp">--:--:-- • --/--/----</strong>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="txNote">Mô tả</label>
+              <input type="text" id="txNote" class="input" placeholder="VD: Ăn trưa, đóng tiền mạng...">
+            </div>
+
+            <button type="submit" id="txSubmitBtn" class="btn btn-red btn-block">Lưu chi tiêu</button>
+          </form>
+        </div>
+
+        <!-- Thống kê tháng -->
+        <div class="card col-7">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <div class="card-title" style="margin:0;"><span class="bar"></span>Thống kê tháng</div>
+            <input type="month" id="statMonth" class="input" style="width:auto; min-height:38px;" onchange="renderCashflow()">
+          </div>
+
+          <div class="mini-stats">
+            <div class="mini-stat green"><div class="lbl">Tổng thu</div><div id="mIncome" class="val tabular text-green">0 đ</div></div>
+            <div class="mini-stat red"><div class="lbl">Tổng chi</div><div id="mExpense" class="val tabular text-red">0 đ</div></div>
+            <div class="mini-stat"><div class="lbl">Chênh lệch</div><div id="mDiff" class="val tabular">0 đ</div></div>
+          </div>
+
+          <div style="font-size:12px; font-weight:700; color:var(--text-subtle); margin-bottom:8px; text-transform:uppercase;">Phân bổ chi tiêu theo danh mục (không tính trả nợ gốc &amp; nạp tiết kiệm)</div>
+          <div id="catBars" class="bar-list"></div>
+        </div>
+      </div>
+
+      <!-- Lịch sử giao dịch nhóm theo ngày -->
+      <div class="card">
+        <div class="card-title"><span class="bar"></span>Lịch sử giao dịch (nhóm theo ngày)</div>
+        <div class="filter-bar">
+          <select id="txFilterScope" class="select" onchange="onFilterScopeChange()">
+            <option value="all">Tất cả thời gian</option>
+            <option value="today">Hôm nay</option>
+            <option value="date">Chọn ngày cụ thể</option>
+            <option value="month">Theo tháng đang xem</option>
+          </select>
+          <input type="date" id="txFilterDate" class="input hidden" onchange="renderTxList()">
+          <select id="txFilterType" class="select" onchange="renderTxList()">
+            <option value="all">Tất cả loại</option>
+            <option value="income">Thu nhập</option>
+            <option value="expense">Chi tiêu</option>
+            <option value="debt_repay">Trả nợ gốc</option>
+            <option value="savings_deposit">Nạp tiết kiệm</option>
+            <option value="savings_withdraw">Rút tiết kiệm</option>
+          </select>
+          <input type="text" id="txSearch" class="input" placeholder="Tìm mô tả, danh mục..." oninput="renderTxList()">
+        </div>
+        <div id="txList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TIẾT KIỆM ==================== -->
+    <section id="tab-savings" class="stack hidden">
+      <div class="card">
+        <div class="card-title"><span class="bar teal"></span>Tổng quan Quỹ Tiết Kiệm</div>
+        <div class="mini-stats-4" style="margin-top:8px;">
+          <div class="mini-stat"><div class="lbl">Tổng mục tiêu</div><div id="savSumTarget" class="val tabular">0 đ</div></div>
+          <div class="mini-stat teal"><div class="lbl">Tổng đã tiết kiệm</div><div id="savSumSaved" class="val tabular text-teal">0 đ</div></div>
+          <div class="mini-stat amber"><div class="lbl">Tổng còn thiếu</div><div id="savSumRemain" class="val tabular text-amber">0 đ</div></div>
+          <div class="mini-stat green"><div class="lbl">Hoàn thành chung</div><div id="savSumPct" class="val tabular text-green">0%</div></div>
+        </div>
+      </div>
+
+      <div class="grid-12">
+        <div class="card col-5" style="border-color: var(--teal-border);">
+          <div class="card-title"><span class="bar teal"></span>Tạo mục tiêu tiết kiệm mới</div>
+          <div class="card-desc">Đặt mục tiêu (vd: <code>20tr</code>, <code>5 củ</code>). Mỗi lần bạn nạp thêm tiền hoặc gõ <code>tiết kiệm 500k</code> ở Ghi nhanh, phần <strong>Còn thiếu</strong> sẽ tự động trừ dần về 0.</div>
+          <form onsubmit="handleAddSavings(event)">
+            <div class="field">
+              <label for="savName">Tên mục tiêu (để trống tự đặt Mục tiêu tiết kiệm #N)</label>
+              <input type="text" id="savName" class="input" placeholder="VD: Mua xe, Quỹ dự phòng, Du lịch">
+            </div>
+            <div class="field">
+              <label for="savTarget">Số tiền mục tiêu *</label>
+              <input type="text" id="savTarget" class="input input-money text-teal" placeholder="VD: 20tr, 5 củ, 10tr5" autocomplete="off">
+              <div id="savTargetPreview" class="live-preview teal hidden"></div>
+              <div id="savTargetError" class="inline-error hidden"></div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="savInitial">Đã có sẵn ban đầu (tùy chọn)</label>
+                <input type="text" id="savInitial" class="input" placeholder="VD: 0, 1tr" autocomplete="off">
+                <div id="savInitialPreview" class="live-preview hidden"></div>
+              </div>
+              <div class="field">
+                <label for="savDate">Ngày mục tiêu (tùy chọn)</label>
+                <input type="date" id="savDate" class="input">
+              </div>
+            </div>
+            <div class="field">
+              <label for="savNote">Ghi chú</label>
+              <input type="text" id="savNote" class="input" placeholder="Ghi chú thêm cho mục tiêu">
+            </div>
+            <button type="submit" class="btn btn-teal btn-block">Tạo mục tiêu tiết kiệm</button>
+          </form>
+        </div>
+
+        <div class="col-7 stack">
+          <div id="savingsList" class="card-grid-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MỤC ÂM TIỀN / NỢ & ĐỒNG HỒ NHẮC ==================== -->
+    <section id="tab-debt" class="stack hidden">
+      <div class="grid-12">
+        <div class="card col-5" style="border-color: var(--red-border);">
+          <div class="card-title"><span class="bar red"></span>Thêm khoản nợ &amp; Hẹn giờ nhắc</div>
+          <div class="card-desc">Nhập <code>10tr</code>, <code>-10tr</code>, <code>10.000.000</code> hoặc <code>mười triệu</code> đều cập nhật ngay <strong>-10.000.000 đ</strong> ở Tổng nợ đang âm.</div>
+          <form onsubmit="handleAddDebt(event)">
+            <div class="field">
+              <label for="debtName">Tên khoản nợ (để trống tự đặt Khoản nợ #N)</label>
+              <input type="text" id="debtName" class="input" placeholder="VD: Nợ anh Minh, Thẻ tín dụng">
+            </div>
+            <div class="field">
+              <label for="debtAmount">Số tiền nợ *</label>
+              <input type="text" id="debtAmount" class="input input-money text-red" placeholder="VD: 10tr, -10tr, 2tr5 + 500k" autocomplete="off">
+              <div id="debtPreview" class="live-preview debt hidden"></div>
+              <div id="debtError" class="inline-error hidden"></div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="debtDueDate">Ngày đến hạn đóng tiền</label>
+                <input type="date" id="debtDueDate" class="input">
+              </div>
+              <div class="field">
+                <label for="debtDueTime">Giờ nhắc</label>
+                <input type="time" id="debtDueTime" class="input" value="09:00">
+              </div>
+            </div>
+            <div class="chip-row" style="margin-top:-6px; margin-bottom:12px;">
+              <button type="button" class="chip" onclick="setQuickDueDate(7)">+7 ngày</button>
+              <button type="button" class="chip" onclick="setQuickDueDate(15)">+15 ngày</button>
+              <button type="button" class="chip" onclick="setQuickDueDate(30)">+30 ngày</button>
+              <button type="button" class="chip" onclick="setQuickDueEndOfMonth()">Cuối tháng</button>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="debtRecurrence">Chu kỳ đóng tiền</label>
+                <select id="debtRecurrence" class="select">
+                  <option value="once">Một lần</option>
+                  <option value="monthly">Hàng tháng</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="debtRemindBefore">Nhắc trước</label>
+                <select id="debtRemindBefore" class="select">
+                  <option value="24">Trước 1 ngày (24h)</option>
+                  <option value="72">Trước 3 ngày (72h)</option>
+                  <option value="0">Đúng giờ (0h)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="debtRate">Lãi suất (%/tháng)</label>
+                <input type="number" id="debtRate" class="input" min="0" step="0.1" value="0">
+              </div>
+              <div class="field">
+                <label for="debtNote">Ghi chú</label>
+                <input type="text" id="debtNote" class="input" placeholder="Ghi chú thêm">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-red btn-block">Thêm vào mục âm tiền</button>
+          </form>
+        </div>
+
+        <div class="card col-7">
+          <div class="card-title"><span class="bar"></span>So sánh Avalanche vs Snowball</div>
+          <div class="card-desc">Nhập số tiền dự định trả nợ mỗi tháng (vd: <code>2tr</code>, <code>1củ5</code>). Giới hạn mô phỏng an toàn 600 tháng.</div>
+          <div class="field">
+            <label for="simBudget">Ngân sách trả nợ mỗi tháng</label>
+            <input type="text" id="simBudget" class="input input-money" value="2tr" autocomplete="off">
+            <div id="simPreview" class="live-preview hidden"></div>
+          </div>
+          <div id="simOutput"></div>
+        </div>
+      </div>
+
+      <div id="activeDebtList" class="card-grid-2"></div>
+      <div id="settledDebtWrap" class="stack hidden">
+        <div style="font-size:12px; font-weight:800; color:var(--text-subtle); text-transform:uppercase;">Đã tất toán (0 đ)</div>
+        <div id="settledDebtList" class="card-grid-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: MÁY TÍNH & QUY ƯỚC ==================== -->
+    <section id="tab-calc" class="stack hidden">
+      <div class="grid-12">
+        <div class="card col-7">
+          <div class="card-title"><span class="bar"></span>Máy tính tiền Việt tức thì</div>
+          <div class="card-desc">Tính ngay khi gõ (&lt; 1 ms), lưu tối đa 10 phép tính gần nhất.</div>
+          <input type="text" id="calcInput" class="input input-lg" placeholder="VD: 32tr, 10tr rưỡi, 1củ5 + 500k, 100k + 10%" autocomplete="off">
+
+          <div class="chip-row">
+            <button type="button" class="chip" onclick="appendCalc('k')">k</button>
+            <button type="button" class="chip" onclick="appendCalc('tr')">tr</button>
+            <button type="button" class="chip" onclick="appendCalc('củ')">củ</button>
+            <button type="button" class="chip" onclick="appendCalc('lít')">lít</button>
+            <button type="button" class="chip" onclick="appendCalc('xị')">xị</button>
+            <button type="button" class="chip" onclick="appendCalc('tỏi')">tỏi</button>
+            <button type="button" class="chip" onclick="appendCalc(' + ')">+</button>
+            <button type="button" class="chip" onclick="appendCalc(' - ')">−</button>
+            <button type="button" class="chip" onclick="appendCalc(' * ')">×</button>
+            <button type="button" class="chip" onclick="appendCalc(' / ')">÷</button>
+            <button type="button" class="chip" onclick="appendCalc('%')">%</button>
+            <button type="button" class="chip" onclick="appendCalc(' rưỡi')">rưỡi</button>
+            <button type="button" class="chip clear" onclick="clearField('calcInput','',''); runCalc();">Xóa</button>
+          </div>
+
+          <div class="calc-box">
+            <div style="font-size:11px; font-weight:800; color:var(--text-subtle);">KẾT QUẢ</div>
+            <div id="calcVal" class="calc-val tabular">0 đ</div>
+            <div id="calcMeta" class="calc-meta">Nhập biểu thức để tính tức thì.</div>
+            <div id="calcWarn" class="inline-error hidden" style="color:var(--amber);"></div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="copyCalc()">Copy số</button>
+              <button type="button" class="btn btn-soft-teal btn-sm" onclick="sendCalcTo('savings')">→ Tiết kiệm</button>
+              <button type="button" class="btn btn-soft-red btn-sm" onclick="sendCalcTo('debt')">→ Thêm nợ</button>
+              <button type="button" class="btn btn-soft-red btn-sm" onclick="sendCalcTo('expense')">→ Chi tiêu</button>
+              <button type="button" class="btn btn-soft-green btn-sm" onclick="sendCalcTo('income')">→ Thu nhập</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="saveCalcHistory()">Lưu lịch sử</button>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-size:12px; font-weight:700; color:var(--text-subtle); text-transform:uppercase;">Lịch sử 10 phép tính gần nhất</span>
+              <button type="button" class="chip" style="min-height:30px; font-size:11px;" onclick="clearCalcHistory()">Xóa</button>
+            </div>
+            <div id="calcHistoryList" class="tx-list"></div>
+          </div>
+        </div>
+
+        <div class="card col-5 stack">
+          <div>
+            <div class="card-title"><span class="bar amber"></span>Quy ước tiền Việt &amp; Nhắc nhở</div>
+            <div class="field">
+              <label for="cfgLit">1 lít (lit)</label>
+              <select id="cfgLit" class="select" onchange="saveSettings()">
+                <option value="100000">100.000 đ (mặc định)</option>
+                <option value="1000000">1.000.000 đ</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cfgXi">1 xị (xi)</label>
+              <select id="cfgXi" class="select" onchange="saveSettings()">
+                <option value="100000">100.000 đ (Miền Nam)</option>
+                <option value="10000">10.000 đ (Miền Bắc / cũ)</option>
+              </select>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+              <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; cursor:pointer;">
+                <input type="checkbox" id="cfgSound" onchange="saveSettings()" style="width:18px; height:18px;">
+                Bật tiếng bíp nhắc nợ (Web Audio API)
+              </label>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-soft-primary btn-sm" onclick="playBeep()">Thử tiếng bíp</button>
+                <button type="button" class="btn btn-soft btn-sm" onclick="requestNotifPermission()">Bật thông báo trình duyệt</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card-title" style="font-size:14px;"><span class="bar"></span>Bảng tra nhanh đơn vị tiền Việt</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Ký hiệu</th><th>Giá trị</th></tr></thead>
+                <tbody>
+                  <tr><td><code>tỷ, tỏi, b</code></td><td class="tabular">1.000.000.000 đ</td></tr>
+                  <tr><td><code>triệu, tr, củ, chai, m</code></td><td class="tabular">1.000.000 đ</td></tr>
+                  <tr><td><code>trăm ngàn, trăm k, lít</code></td><td class="tabular">100.000 đ</td></tr>
+                  <tr><td><code>xị</code></td><td class="tabular">100.000 đ (hoặc 10k)</td></tr>
+                  <tr><td><code>chục ngàn, chục k, chục</code></td><td class="tabular">10.000 đ</td></tr>
+                  <tr><td><code>ngàn, nghìn, cành, k</code></td><td class="tabular">1.000 đ</td></tr>
+                  <tr><td><code>32tr5, 1củ5, 2k5</code></td><td class="tabular">32,5tr / 1,5tr / 2,5k</td></tr>
+                  <tr><td><code>10tr rưỡi, nửa củ</code></td><td class="tabular">10.500.000 / 500.000 đ</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SAO LƯU, PWA/APK & DỮ LIỆU ==================== -->
+    <section id="tab-backup" class="stack hidden">
+      <div class="card">
+        <div class="card-title"><span class="bar green"></span>Sao lưu &amp; Xuất dữ liệu</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+          <button type="button" class="btn btn-primary" onclick="exportJSON()">Xuất JSON</button>
+          <label class="btn btn-soft" style="cursor:pointer;">
+            Nhập JSON
+            <input type="file" accept=".json" class="hidden" onchange="importJSON(event)">
+          </label>
+          <button type="button" class="btn btn-green" onclick="exportCSV()">Xuất CSV (Excel UTF-8)</button>
+        </div>
+      </div>
+
+      <div class="card" style="border-color: var(--primary-border);">
+        <div class="card-title"><span class="bar"></span>Hỗ trợ cài app lên điện thoại (PWA / APK)</div>
+        <div class="card-desc">Tải 2 tệp cấu hình dưới đây và đặt chung thư mục với <code>index.html</code> khi đưa lên <strong>GitHub Pages</strong> hoặc <strong>Netlify Drop</strong>. Sau đó bạn có thể chọn <em>"Cài đặt ứng dụng"</em> trên Chrome Android hoặc dán link vào <strong>PWABuilder.com</strong> để xuất file <code>.apk</code> cài đặt độc lập.</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-soft-primary" onclick="downloadManifestJSON()">Tải manifest.json</button>
+          <button type="button" class="btn btn-soft-primary" onclick="downloadServiceWorkerJS()">Tải sw.js (Offline)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="bar amber"></span>Dữ liệu mẫu &amp; Đặt lại</div>
+        <div class="card-desc">Dữ liệu mẫu có sẵn 2 mục tiêu tiết kiệm, 2 khoản nợ sắp đến hạn và giao dịch hôm nay + dự chi ngày mai.</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-soft-primary" onclick="loadSampleData()">Nạp dữ liệu mẫu</button>
+          <button type="button" class="btn btn-soft-red" id="btnResetAll" onclick="armedAction('btnResetAll', resetAllData, 'Xác nhận xóa hết?')">Xóa toàn bộ dữ liệu</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <div>
+            <div class="card-title" style="margin:0;"><span class="bar"></span>Kiểm thử tự động (33 bài test)</div>
+            <div class="card-desc" style="margin:0;">Kiểm tra bộ phân tích tiền Việt, luồng nợ âm, tiết kiệm, lệnh ghi nhanh trả nợ/tiết kiệm, tài sản ròng và đồng hồ đếm ngược trên dữ liệu cô lập.</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="runSelfTest()">Chạy kiểm thử tự động</button>
+        </div>
+        <div id="selfTestSummary" style="font-size:14px; font-weight:800; margin-bottom:8px;"></div>
+        <div id="selfTestWrap" class="table-wrap hidden">
+          <table>
+            <thead><tr><th>Nội dung kiểm thử</th><th>Kỳ vọng</th><th>Thực tế</th><th>ms</th><th>KQ</th></tr></thead>
+            <tbody id="selfTestBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Sổ Tiền &amp; Nợ · Offline 100% · Lưu thời gian thực (so_tien_no_v4) · Không CDN / Không API</footer>
+</div>
+
+<div id="toastWrap"></div>
+
+<script>
+"use strict";
+
+/* =========================================================================
+ * 0. BẮT LỖI TOÀN CỤC & ĐĂNG KÝ PWA AN TOÀN KHI CHẠY HTTPS
+ * ========================================================================= */
+function showGlobalError(msg) {
+  var b = document.getElementById("globalErrorBanner");
+  var t = document.getElementById("globalErrorText");
+  if (b && t) {
+    t.textContent = "Sự cố: " + String(msg || "Lỗi không xác định");
+    b.classList.remove("hidden");
+  }
+}
+window.addEventListener("error", function (e) {
+  showGlobalError(e && e.message ? e.message : "Lỗi thực thi JavaScript");
+});
+window.addEventListener("unhandledrejection", function (e) {
+  showGlobalError(e && e.reason ? String(e.reason) : "Lỗi bất đồng bộ");
+});
+
+(function initPwaIfHosted() {
+  try {
+    var proto = window.location && window.location.protocol;
+    var host = window.location && window.location.hostname || "";
+    if (proto === "https:" && host.indexOf("googleusercontent.com") === -1) {
+      var link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = "./manifest.json";
+      document.head.appendChild(link);
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      }
+    }
+  } catch (e) {}
+})();
+
+/* =========================================================================
+ * 1. LƯU TRỮ THỜI GIAN THỰC (so_tien_no_v4 + MIGRATE v3/v2 + RAM FALLBACK)
+ * ========================================================================= */
+var STORAGE_KEY = "so_tien_no_v4";
+var LEGACY_KEYS = ["so_tien_no_v3", "so_tien_no_v2"];
+var memoryStore = {};
+var usingRamFallback = false;
+var lastSavedTimeStr = "";
+
+function testLocalStorage() {
+  try {
+    if (!window.localStorage) return false;
+    var k = "__st_probe_v4__";
+    window.localStorage.setItem(k, "1");
+    window.localStorage.removeItem(k);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+function safeGetItem(k) {
+  try { if (window.localStorage) return window.localStorage.getItem(k); } catch (e) { usingRamFallback = true; }
+  return Object.prototype.hasOwnProperty.call(memoryStore, k) ? memoryStore[k] : null;
+}
+function safeSetItem(k, v) {
+  try {
+    if (window.localStorage) { window.localStorage.setItem(k, v); usingRamFallback = false; return true; }
+  } catch (e) { usingRamFallback = true; }
+  memoryStore[k] = v;
+  return false;
+}
+
+function pad2(n) { return String(n).padStart(2, "0"); }
+function formatTimeHMS(dateObj) {
+  var d = dateObj instanceof Date ? dateObj : new Date(dateObj);
+  if (isNaN(d.getTime())) return "--:--:--";
+  return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+}
+function formatDateDMY(dateObj) {
+  var d = dateObj instanceof Date ? dateObj : new Date(dateObj);
+  if (isNaN(d.getTime())) return "--/--/----";
+  return pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear();
+}
+function formatDateTimeFull(isoOrDate) {
+  var d = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
+  if (isNaN(d.getTime())) return "";
+  return formatTimeHMS(d) + " • " + formatDateDMY(d);
+}
+function offsetDateStr(daysOffset) {
+  var d = new Date();
+  d.setDate(d.getDate() + daysOffset);
+  return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+}
+function todayStr() { return offsetDateStr(0); }
+function monthStr() { return todayStr().slice(0, 7); }
+
+function formatDayHeading(ymd) {
+  if (!ymd) return { text: "Không rõ ngày", badge: "", isFuture: false };
+  var p = String(ymd).split("-");
+  if (p.length !== 3) return { text: ymd, badge: "", isFuture: false };
+  var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  var days = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+  var t = todayStr(), tom = offsetDateStr(1), yest = offsetDateStr(-1);
+  var badge = "", isFuture = false;
+  if (ymd === t) badge = "Hôm nay";
+  else if (ymd === tom) { badge = "Ngày mai (Dự chi)"; isFuture = true; }
+  else if (ymd === yest) badge = "Hôm qua";
+  else if (ymd > t) { badge = "Dự chi tương lai"; isFuture = true; }
+  return { text: days[d.getDay()] + ", " + p[2] + "/" + p[1] + "/" + p[0], badge: badge, isFuture: isFuture };
+}
+
+function updateSaveStatusUI() {
+  var banner = document.getElementById("ramFallbackBanner");
+  var badge = document.getElementById("saveStatusBadge");
+  var txt = document.getElementById("saveStatusText");
+  if (usingRamFallback) {
+    if (banner) banner.classList.remove("hidden");
+    if (badge) badge.className = "pill-badge warn tabular";
+    if (txt) txt.textContent = "Chế độ RAM tạm";
+  } else {
+    if (banner) banner.classList.add("hidden");
+    if (badge) badge.className = "pill-badge tabular";
+    if (txt) txt.textContent = lastSavedTimeStr ? ("Đã lưu tức thì • " + lastSavedTimeStr) : "Đã lưu tức thì";
+  }
+}
+
+var CATEGORIES = [
+  "Ăn uống", "Di chuyển", "Nhà cửa & Hóa đơn", "Mua sắm",
+  "Phí dịch vụ & Ngân hàng", "Giải trí", "Sức khỏe", "Học tập",
+  "Lãi vay", "Lương", "Thưởng/Thu khác", "Khác"
+];
+
+var state = {
+  initialCapital: 0,
+  settings: { litValue: 100000, xiValue: 100000, soundEnabled: true },
+  transactions: [],
+  debts: [],
+  savings: [],
+  calcHistory: []
+};
+
+var currentTxType = "expense";
+var armedButtons = {};
+var lastCalc = null;
+var openPayDebtId = null;
+var openEditDebtId = null;
+var openSavEditId = null;
+var openSavWithdrawId = null;
+var snoozedUntil = {};
+var alertedOverdueIds = {};
+var lastQuickParsed = null;
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function nowMs() { return (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now(); }
+function fmtVND(n) { return Math.round(Number(n) || 0).toLocaleString("vi-VN") + " đ"; }
+function fmtNegVND(n) {
+  var v = Math.round(Number(n) || 0);
+  return v <= 0 ? "0 đ" : "-" + v.toLocaleString("vi-VN") + " đ";
+}
+function fmtDate(s) {
+  if (!s) return "";
+  var p = String(s).split("-");
+  return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : s;
+}
+function stripAccent(str) {
+  return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
+}
+
+/* =========================================================================
+ * 2. BỘ PHÂN TÍCH TIỀN VIỆT O(n) SIÊU TỐC (< 1 ms)
+ * ========================================================================= */
+var WORD_NUM = {
+  khong: 0, mot: 1, hai: 2, ba: 3, bon: 4, tu: 4,
+  nam: 5, lam: 5, sau: 6, bay: 7, tam: 8, chin: 9
+};
+
+function getUnit(word, settings) {
+  if (word === "ty" || word === "ti" || word === "toi" || word === "b") return { mult: 1000000000, warn: "" };
+  if (word === "trieu" || word === "tr" || word === "cu" || word === "chai" || word === "m") return { mult: 1000000, warn: "" };
+  if (word === "tramngan" || word === "tramnghin" || word === "tramk") return { mult: 100000, warn: "" };
+  if (word === "lit") {
+    var lv = Number(settings && settings.litValue) || 100000;
+    return { mult: lv, warn: "Đang tính 1 lít = " + fmtVND(lv) };
+  }
+  if (word === "xi") {
+    var xv = Number(settings && settings.xiValue) || 100000;
+    return { mult: xv, warn: "Đang tính 1 xị = " + fmtVND(xv) };
+  }
+  if (word === "chucngan" || word === "chucnghin" || word === "chuck" || word === "chuc") {
+    return { mult: 10000, warn: "Đang tính 1 chục = 10.000 đ" };
+  }
+  if (word === "tram") return { mult: 100, isWordHundred: true, warn: "" };
+  if (word === "ngan" || word === "nghin" || word === "canh" || word === "k") return { mult: 1000, warn: "" };
+  return null;
+}
+function isDigitChar(ch) { return ch >= "0" && ch <= "9"; }
+function isLetterChar(ch) { return ch >= "a" && ch <= "z"; }
+
+function parseRawNum(s, hasFollowingUnit) {
+  if (!s) return NaN;
+  var hasDot = s.indexOf(".") !== -1, hasComma = s.indexOf(",") !== -1, clean = s;
+  if (hasDot && hasComma) {
+    clean = s.lastIndexOf(",") > s.lastIndexOf(".") ? s.split(".").join("").replace(",", ".") : s.split(",").join("");
+  } else if (hasDot || hasComma) {
+    var sep = hasDot ? "." : ",";
+    var parts = s.split(sep), last = parts[parts.length - 1];
+    clean = (!hasFollowingUnit && last.length === 3 && parts.length >= 2) ? parts.join("") : parts.slice(0, -1).join("") + "." + last;
+  }
+  var n = Number(clean);
+  return isFinite(n) ? n : NaN;
+}
+
+function parsePhrase(rawPhrase, settings, warnings) {
+  var s = stripAccent(rawPhrase).toLowerCase().trim();
+  if (!s) return { ok: false, value: 0, error: "Trống" };
+  s = s.replace(/₫/g, " ").replace(/\b(vnd|dong)\b/g, " ").replace(/\bd\b/g, " ").trim();
+  s = s.replace(/\btram\s+(ngan|nghin|k)\b/g, "tramngan").replace(/\bchuc\s+(ngan|nghin|k)\b/g, "chucngan");
+
+  var items = [], i = 0, guard = 0, len = s.length;
+  while (i < len && guard++ < 5000) {
+    var start = i, ch = s[i];
+    if (ch === " " || ch === "\t") { i++; }
+    else if (isDigitChar(ch)) {
+      var numStr = "", g2 = 0;
+      while (i < len && g2++ < 100 && (isDigitChar(s[i]) || s[i] === "." || s[i] === ",")) { numStr += s[i]; i++; }
+      while (numStr.length > 0 && (numStr[numStr.length - 1] === "." || numStr[numStr.length - 1] === ",")) numStr = numStr.slice(0, -1);
+      items.push({ kind: "num", raw: numStr });
+    } else if (isLetterChar(ch)) {
+      var w = "", g3 = 0;
+      while (i < len && g3++ < 100 && isLetterChar(s[i])) { w += s[i]; i++; }
+      items.push({ kind: "word", raw: w });
+    } else return { ok: false, value: 0, error: 'Ký tự không hợp lệ "' + ch + '"' };
+    if (i <= start) i++;
+  }
+  if (!items.length) return { ok: false, value: 0, error: "Không có số" };
+  if (items.length === 1 && items[0].kind === "word" && getUnit(items[0].raw, settings)) {
+    return { ok: false, value: 0, error: "Thiếu số trước đơn vị" };
+  }
+  if (items.length === 3 && items[0].kind === "num" && items[1].kind === "word" && items[2].kind === "num") {
+    var uc = getUnit(items[1].raw, settings);
+    if (uc && uc.mult >= 1000 && !uc.isWordHundred) {
+      var mainN = parseRawNum(items[0].raw, true);
+      var tailStr = items[2].raw.replace(/[.,]/g, "");
+      if (isFinite(mainN) && tailStr.length > 0 && tailStr.length <= 6) {
+        if (uc.warn) warnings.push(uc.warn);
+        return { ok: true, value: mainN * uc.mult + Number(tailStr) * (uc.mult / Math.pow(10, tailStr.length)) };
+      }
+    }
+  }
+
+  var total = 0, current = 0, lastMult = 0, halfNext = false, hasAnyValue = false;
+  for (var idx = 0; idx < items.length; idx++) {
+    var it = items[idx], next = items[idx + 1];
+    if (it.kind === "num") {
+      var v = parseRawNum(it.raw, Boolean(next && next.kind === "word" && getUnit(next.raw, settings)));
+      if (!isFinite(v)) return { ok: false, value: 0, error: "Số không hợp lệ" };
+      current += v; hasAnyValue = true; continue;
+    }
+    var wd = it.raw;
+    if (wd === "nua") { halfNext = true; continue; }
+    if (wd === "ruoi") {
+      if (lastMult > 0) { total += 0.5 * lastMult; hasAnyValue = true; }
+      else if (current > 0) current += 0.5;
+      else return { ok: false, value: 0, error: "Dùng 'rưỡi' thiếu đơn vị" };
+      continue;
+    }
+    if (wd === "muoi") { current = current === 0 ? 10 : current * 10; hasAnyValue = true; continue; }
+    if (wd === "le" || wd === "linh") continue;
+    if (Object.prototype.hasOwnProperty.call(WORD_NUM, wd)) {
+      var d = WORD_NUM[wd];
+      if (lastMult >= 1000 && current === 0 && !next) total += d * (lastMult / 10);
+      else current += d;
+      hasAnyValue = true; continue;
+    }
+    var u = getUnit(wd, settings);
+    if (u) {
+      if (u.isWordHundred) {
+        current = (current === 0 ? 1 : current) * 100;
+        if (!next || (!getUnit(next.raw, settings) && next.raw !== "muoi" && !Object.prototype.hasOwnProperty.call(WORD_NUM, next.raw))) {
+          total += current * 1000; lastMult = 100000; current = 0;
+        }
+        hasAnyValue = true; continue;
+      }
+      if (u.warn) warnings.push(u.warn);
+      var qty = current;
+      if (halfNext) { qty = qty > 0 ? qty + 0.5 : 0.5; halfNext = false; }
+      else if (qty === 0) qty = 1;
+      total += qty * u.mult; lastMult = u.mult; current = 0; hasAnyValue = true; continue;
+    }
+    return { ok: false, value: 0, error: 'Không hiểu "' + wd + '"' };
+  }
+  if (current > 0) total += current;
+  if (!hasAnyValue) return { ok: false, value: 0, error: "Không nhận diện được số tiền" };
+  return { ok: true, value: total };
+}
+
+function parseMoneyExpression(raw, settings) {
+  var t0 = nowMs(), s = settings || state.settings, input = String(raw == null ? "" : raw).trim();
+  function finish(ok, value, warnings, error) {
+    var elapsedMs = Math.max(0.01, Number((nowMs() - t0).toFixed(2)));
+    var rounded = Math.round(value || 0);
+    return { ok: ok, value: rounded, display: ok ? fmtVND(rounded) : "", elapsedMs: elapsedMs, warnings: warnings || [], error: error || "" };
+  }
+  if (!input) return finish(false, 0, [], "Chưa nhập số tiền");
+
+  var expr = input.replace(/[×✕]/g, "*").replace(/[÷:]/g, "/").replace(/[−–—]/g, "-").replace(/(\d|\s)[xX](\s|\d)/g, "$1*$2");
+  var rawTokens = [], buf = "", i = 0, guard = 0, len = expr.length;
+  while (i < len && guard++ < 5000) {
+    var start = i, ch = expr[i];
+    if (ch === "+" || ch === "-" || ch === "*" || ch === "/" || ch === "(" || ch === ")" || ch === "%") {
+      if (buf.trim()) rawTokens.push({ kind: "val", raw: buf.trim() });
+      buf = ""; rawTokens.push({ kind: "sym", raw: ch });
+    } else buf += ch;
+    i++; if (i <= start) i++;
+  }
+  if (buf.trim()) rawTokens.push({ kind: "val", raw: buf.trim() });
+  if (!rawTokens.length) return finish(false, 0, [], "Biểu thức trống");
+
+  var warnings = [], tokens = [];
+  for (var k = 0; k < rawTokens.length; k++) {
+    var tk = rawTokens[k];
+    if (tk.kind === "val") {
+      var p = parsePhrase(tk.raw, s, warnings);
+      if (!p.ok) return finish(false, 0, warnings, p.error);
+      tokens.push({ type: "num", value: p.value });
+    } else if (tk.raw === "(" || tk.raw === ")") {
+      tokens.push({ type: "paren", value: tk.raw });
+    } else if (tk.raw === "%") {
+      var prevPct = tokens[tokens.length - 1];
+      if (!prevPct || prevPct.type !== "num") return finish(false, 0, warnings, "Dấu % đặt sai vị trí");
+      prevPct.isPct = true;
+    } else {
+      var prev = tokens[tokens.length - 1];
+      var isUnary = !prev || prev.type === "op" || (prev.type === "paren" && prev.value === "(");
+      if (isUnary && tk.raw === "-") tokens.push({ type: "op", value: "u-", prec: 3, right: true });
+      else if (isUnary && tk.raw === "+") return finish(false, 0, warnings, "Thừa dấu +");
+      else {
+        if (prev && prev.type === "op") return finish(false, 0, warnings, "Hai toán tử liền nhau");
+        tokens.push({ type: "op", value: tk.raw, prec: (tk.raw === "*" || tk.raw === "/") ? 2 : 1, right: false });
+      }
+    }
+  }
+
+  var out = [], ops = [];
+  for (var m = 0; m < tokens.length; m++) {
+    var t = tokens[m];
+    if (t.type === "num") out.push(t);
+    else if (t.type === "op") {
+      var gOps = 0;
+      while (ops.length > 0 && gOps++ < 5000) {
+        var top = ops[ops.length - 1];
+        if (top.type === "op" && ((!t.right && t.prec <= top.prec) || (t.right && t.prec < top.prec))) out.push(ops.pop());
+        else break;
+      }
+      ops.push(t);
+    } else if (t.type === "paren" && t.value === "(") ops.push(t);
+    else if (t.type === "paren" && t.value === ")") {
+      var found = false, gPar = 0;
+      while (ops.length > 0 && gPar++ < 5000) {
+        var topP = ops.pop();
+        if (topP.type === "paren" && topP.value === "(") { found = true; break; }
+        out.push(topP);
+      }
+      if (!found) return finish(false, 0, warnings, "Dấu ngoặc không khớp");
+    }
+  }
+  var gRem = 0;
+  while (ops.length > 0 && gRem++ < 5000) {
+    var topR = ops.pop();
+    if (topR.type === "paren") return finish(false, 0, warnings, "Dấu ngoặc không khớp");
+    out.push(topR);
+  }
+
+  var st = [];
+  for (var j = 0; j < out.length; j++) {
+    var nTok = out[j];
+    if (nTok.type === "num") st.push(nTok);
+    else if (nTok.value === "u-") {
+      if (st.length < 1) return finish(false, 0, warnings, "Thiếu số sau dấu -");
+      var uA = st.pop();
+      st.push({ type: "num", value: -(uA.isPct ? uA.value / 100 : uA.value) });
+    } else {
+      if (st.length < 2) return finish(false, 0, warnings, "Biểu thức chưa hoàn chỉnh");
+      var bObj = st.pop(), aObj = st.pop();
+      var a = aObj.isPct ? aObj.value / 100 : aObj.value;
+      var b = bObj.isPct ? bObj.value / 100 : bObj.value;
+      var r = 0;
+      if (bObj.isPct && (nTok.value === "+" || nTok.value === "-")) r = nTok.value === "+" ? a + a * b : a - a * b;
+      else if (nTok.value === "+") r = a + b;
+      else if (nTok.value === "-") r = a - b;
+      else if (nTok.value === "*") r = a * b;
+      else if (nTok.value === "/") {
+        if (b === 0) return finish(false, 0, warnings, "Không thể chia cho 0");
+        r = a / b;
+      }
+      if (!isFinite(r)) return finish(false, 0, warnings, "Số quá lớn");
+      st.push({ type: "num", value: r });
+    }
+  }
+  if (st.length !== 1) return finish(false, 0, warnings, "Biểu thức không hợp lệ");
+  var finalVal = st[0].isPct ? st[0].value / 100 : st[0].value;
+  var rounded = Math.round(finalVal);
+  if (Math.abs(finalVal - rounded) > 0.0001) warnings.push("Đã làm tròn số lẻ về " + fmtVND(rounded));
+  return finish(true, rounded, Array.from(new Set(warnings)), "");
+}
+
+/* =========================================================================
+ * 3. CHUẨN HÓA DỮ LIỆU, TỔNG HỢP TÀI CHÍNH & ĐỒNG HỒ ĐẾM NGƯỢC
+ * ========================================================================= */
+function normalizeTx(t) {
+  var txDate = (t && (t.txDate || t.date)) ? String(t.txDate || t.date) : todayStr();
+  var createdAt = (t && t.createdAt) ? String(t.createdAt) : (txDate + "T09:00:00.000Z");
+  var type = (t && t.type) ? String(t.type) : "expense";
+  if (type === "debt_payment") type = "debt_repay";
+  return {
+    id: (t && t.id) ? String(t.id) : genId(),
+    type: type,
+    amount: Math.round(Math.abs(Number(t && t.amount) || 0)),
+    category: (t && t.category) ? String(t.category) : "Khác",
+    note: (t && t.note) ? String(t.note) : "",
+    txDate: txDate,
+    createdAt: createdAt,
+    debtId: t && t.debtId ? String(t.debtId) : "",
+    savingsId: t && t.savingsId ? String(t.savingsId) : ""
+  };
+}
+
+function normalizeDebt(d, idx) {
+  var principal = Math.round(Math.abs(Number(d && (d.principal != null ? d.principal : d.amount)) || 0));
+  var payments = Array.isArray(d && d.payments) ? d.payments.map(function (p) {
+    return {
+      id: p.id || genId(), txId: p.txId || "",
+      amount: Math.round(Math.abs(Number(p.amount) || 0)),
+      paidAt: p.paidAt || (p.date ? p.date + "T09:00:00.000Z" : new Date().toISOString())
+    };
+  }) : [];
+  var paidFromHistory = payments.reduce(function (s, p) { return s + p.amount; }, 0);
+  var rawRem = d ? (d.remaining != null ? d.remaining : d.remainingAmount) : undefined;
+  var remaining = (rawRem === undefined || rawRem === null || rawRem === "" || isNaN(Number(rawRem)))
+    ? Math.max(0, principal - paidFromHistory) : Math.max(0, Math.round(Math.abs(Number(rawRem))));
+  return {
+    id: (d && d.id) ? String(d.id) : genId(),
+    name: (d && d.name && String(d.name).trim()) ? String(d.name).trim() : "Khoản nợ #" + ((idx || 0) + 1),
+    principal: principal, remaining: remaining,
+    monthlyInterestRate: Math.max(0, Number(d && (d.monthlyInterestRate != null ? d.monthlyInterestRate : d.interestRate)) || 0),
+    dueDate: (d && d.dueDate) ? String(d.dueDate) : "",
+    dueTime: (d && d.dueTime) ? String(d.dueTime) : "09:00",
+    recurrence: (d && d.recurrence === "monthly") ? "monthly" : "once",
+    remindBeforeHours: (d && d.remindBeforeHours != null && !isNaN(Number(d.remindBeforeHours))) ? Number(d.remindBeforeHours) : 24,
+    note: (d && d.note) ? String(d.note) : "",
+    createdAt: (d && d.createdAt) ? String(d.createdAt) : new Date().toISOString(),
+    payments: payments
+  };
+}
+
+function normalizeSavings(g, idx) {
+  var target = Math.round(Math.abs(Number(g && g.target) || 0));
+  var saved = Math.max(0, Math.round(Number(g && g.saved) || 0));
+  var history = Array.isArray(g && g.history) ? g.history.map(function (h) {
+    return {
+      id: h.id || genId(), txId: h.txId || "",
+      kind: h.kind === "withdraw" ? "withdraw" : "deposit",
+      amount: Math.round(Math.abs(Number(h.amount) || 0)),
+      at: h.at || new Date().toISOString(),
+      note: h.note || ""
+    };
+  }) : [];
+  return {
+    id: (g && g.id) ? String(g.id) : genId(),
+    name: (g && g.name && String(g.name).trim()) ? String(g.name).trim() : "Mục tiêu tiết kiệm #" + ((idx || 0) + 1),
+    target: target, saved: saved,
+    targetDate: (g && g.targetDate) ? String(g.targetDate) : "",
+    note: (g && g.note) ? String(g.note) : "",
+    createdAt: (g && g.createdAt) ? String(g.createdAt) : new Date().toISOString(),
+    history: history
+  };
+}
+
+function getDebtDueTimestamp(d) {
+  if (!d || !d.dueDate) return null;
+  var p = String(d.dueDate).split("-");
+  if (p.length !== 3) return null;
+  var tp = String(d.dueTime || "09:00").split(":");
+  var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), Number(tp[0]) || 9, Number(tp[1]) || 0, 0, 0);
+  return isNaN(dt.getTime()) ? null : dt.getTime();
+}
+
+function computeCountdown(d, nowTimestamp) {
+  var dueTs = getDebtDueTimestamp(d);
+  if (dueTs === null) return null;
+  var now = nowTimestamp != null ? nowTimestamp : Date.now();
+  var diffSec = Math.floor((dueTs - now) / 1000);
+  var absSec = Math.abs(diffSec);
+  var days = Math.floor(absSec / 86400);
+  var hrs = Math.floor((absSec % 86400) / 3600);
+  var mins = Math.floor((absSec % 3600) / 60);
+  var secs = absSec % 60;
+  var hms = pad2(hrs) + ":" + pad2(mins) + ":" + pad2(secs);
+  var remindSec = (Number(d.remindBeforeHours) || 0) * 3600;
+  var soonThreshold = Math.max(48 * 3600, remindSec);
+
+  if (diffSec <= 0) {
+    return { status: "overdue", diffSec: diffSec, inRemindWindow: true, cls: "countdown-pill cd-overdue tabular", text: "QUÁ HẠN " + (days > 0 ? days + " ngày " : "") + hms };
+  }
+  if (diffSec <= soonThreshold) {
+    return { status: "soon", diffSec: diffSec, inRemindWindow: diffSec <= remindSec || diffSec <= 48 * 3600, cls: "countdown-pill cd-soon tabular", text: "SẮP ĐẾN HẠN • Còn " + (days > 0 ? days + " ngày " : "") + hms };
+  }
+  return { status: "normal", diffSec: diffSec, inRemindWindow: false, cls: "countdown-pill cd-normal tabular", text: "Còn " + days + " ngày " + hms };
+}
+
+function computeTotals(st) {
+  var target = st || state;
+  var totalIncome = 0, totalExpense = 0, totalDebtPaid = 0, totalSavDeposit = 0, totalSavWithdraw = 0;
+  var txs = Array.isArray(target.transactions) ? target.transactions : [];
+  for (var i = 0; i < txs.length; i++) {
+    var t = txs[i], a = Math.round(Number(t && t.amount) || 0);
+    if (t.type === "income") totalIncome += a;
+    else if (t.type === "expense") totalExpense += a;
+    else if (t.type === "debt_repay" || t.type === "debt_payment") totalDebtPaid += a;
+    else if (t.type === "savings_deposit") totalSavDeposit += a;
+    else if (t.type === "savings_withdraw") totalSavWithdraw += a;
+  }
+  var totalDebt = 0, activeDebtCount = 0;
+  var debts = Array.isArray(target.debts) ? target.debts : [];
+  for (var j = 0; j < debts.length; j++) {
+    var rem = Math.max(0, Math.round(Number(debts[j] && debts[j].remaining) || 0));
+    totalDebt += rem;
+    if (rem > 0) activeDebtCount++;
+  }
+  var totalSavings = 0, totalSavingsTarget = 0, totalSavingsRemain = 0;
+  var savs = Array.isArray(target.savings) ? target.savings : [];
+  for (var k = 0; k < savs.length; k++) {
+    var sSaved = Math.max(0, Math.round(Number(savs[k] && savs[k].saved) || 0));
+    var sTarget = Math.max(0, Math.round(Number(savs[k] && savs[k].target) || 0));
+    totalSavings += sSaved;
+    totalSavingsTarget += sTarget;
+    totalSavingsRemain += Math.max(0, sTarget - sSaved);
+  }
+  var initialCapital = Math.round(Number(target.initialCapital) || 0);
+  var cashBalance = initialCapital + totalIncome - totalExpense - totalDebtPaid - totalSavDeposit + totalSavWithdraw;
+  return {
+    initialCapital: initialCapital, totalIncome: totalIncome, totalExpense: totalExpense,
+    totalDebtPaid: totalDebtPaid, totalSavDeposit: totalSavDeposit, totalSavWithdraw: totalSavWithdraw,
+    totalDebt: totalDebt, activeDebtCount: activeDebtCount,
+    totalSavings: totalSavings, totalSavingsTarget: totalSavingsTarget, totalSavingsRemain: totalSavingsRemain,
+    cashBalance: cashBalance,
+    netWorth: cashBalance + totalSavings - totalDebt
+  };
+}
+
+function applyParsedState(p) {
+  state = {
+    initialCapital: Math.round(Number(p.initialCapital) || 0),
+    settings: {
+      litValue: Number(p.settings && p.settings.litValue) || 100000,
+      xiValue: Number(p.settings && p.settings.xiValue) || 100000,
+      soundEnabled: p.settings && typeof p.settings.soundEnabled === "boolean" ? p.settings.soundEnabled : true
+    },
+    transactions: Array.isArray(p.transactions) ? p.transactions.map(normalizeTx) : [],
+    debts: Array.isArray(p.debts) ? p.debts.map(normalizeDebt) : [],
+    savings: Array.isArray(p.savings) ? p.savings.map(normalizeSavings) : [],
+    calcHistory: Array.isArray(p.calcHistory) ? p.calcHistory : []
+  };
+}
+
+function loadState() {
+  usingRamFallback = !testLocalStorage();
+  var raw = safeGetItem(STORAGE_KEY), migrated = false;
+  if (!raw) {
+    for (var i = 0; i < LEGACY_KEYS.length; i++) {
+      raw = safeGetItem(LEGACY_KEYS[i]);
+      if (raw) { migrated = true; break; }
+    }
+  }
+  if (raw) {
+    try {
+      applyParsedState(JSON.parse(raw));
+      if (migrated) saveState();
+    } catch (e) {
+      showGlobalError("Không thể đọc dữ liệu đã lưu, đã khởi tạo trạng thái mới.");
+    }
+  }
+  updateSaveStatusUI();
+}
+
+function saveState() {
+  var ok = safeSetItem(STORAGE_KEY, JSON.stringify(state));
+  if (ok) lastSavedTimeStr = formatTimeHMS(new Date());
+  updateSaveStatusUI();
+}
+
+window.addEventListener("storage", function (e) {
+  if (e && e.key === STORAGE_KEY && e.newValue) {
+    try { applyParsedState(JSON.parse(e.newValue)); syncSettingsUI(); renderAll(); toast("Đã đồng bộ dữ liệu từ tab khác!", "ok"); } catch (err) {}
+  }
+});
+
+/* =========================================================================
+ * 4. ÂM THANH NHẮC & ĐỒNG HỒ 1000ms
+ * ========================================================================= */
+function playBeep() {
+  try {
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    var ctx = new AudioCtx(), osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = "sine"; osc.frequency.setValueAtTime(880, ctx.currentTime);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.36);
+  } catch (e) {}
+}
+function requestNotifPermission() {
+  if (typeof Notification === "undefined") { toast("Trình duyệt không hỗ trợ Notification API.", "err"); return; }
+  try {
+    Notification.requestPermission().then(function (perm) {
+      toast(perm === "granted" ? "Đã bật thông báo trình duyệt!" : "Chưa được cấp quyền thông báo.", perm === "granted" ? "ok" : "err");
+    });
+  } catch (e) { toast("Không thể bật thông báo trong chế độ này.", "err"); }
+}
+function sendBrowserNotif(title, body) {
+  if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+    try { new Notification(title, { body: body }); } catch (e) {}
+  }
+}
+
+function tickClock() {
+  var now = new Date(), nowTs = now.getTime(), hms = formatTimeHMS(now), dmy = formatDateDMY(now);
+  var hc = document.getElementById("liveHeaderClock");
+  if (hc) hc.textContent = dmy + " • " + hms;
+  var ts = document.getElementById("txLiveStamp");
+  if (ts) ts.textContent = hms + " • " + dmy;
+
+  var nodes = document.querySelectorAll("[data-countdown-debt-id]");
+  for (var i = 0; i < nodes.length; i++) {
+    var el = nodes[i], id = el.getAttribute("data-countdown-debt-id");
+    var d = state.debts.find(function (x) { return x.id === id; });
+    if (!d || d.remaining <= 0) continue;
+    var cd = computeCountdown(d, nowTs);
+    if (!cd) continue;
+    el.textContent = cd.text;
+    el.className = cd.cls;
+    if (cd.status === "overdue" && !alertedOverdueIds[d.id] && (!snoozedUntil[d.id] || nowTs > snoozedUntil[d.id])) {
+      alertedOverdueIds[d.id] = true;
+      if (state.settings.soundEnabled) playBeep();
+      sendBrowserNotif("Đến hạn đóng tiền nợ!", d.name + " (" + fmtNegVND(d.remaining) + ")");
+    }
+  }
+}
+
+/* =========================================================================
+ * 5. LIVE PREVIEW, GHI NHANH 4 CHẾ ĐỘ & TOAST
+ * ========================================================================= */
+function setInlineError(id, msg) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg ? ("⚠ " + msg) : "";
+  el.classList.toggle("hidden", !msg);
+}
+
+function updatePreview(inputId, previewId, errId, mode) {
+  var inp = document.getElementById(inputId), box = document.getElementById(previewId);
+  if (!inp || !box) return null;
+  if (errId) setInlineError(errId, "");
+  var raw = inp.value;
+  if (!raw.trim()) { box.className = "live-preview hidden"; box.textContent = ""; return null; }
+  var r = parseMoneyExpression(raw, state.settings);
+  if (!r.ok) {
+    box.className = "live-preview err";
+    box.textContent = "⚠ " + r.error + " · " + r.elapsedMs + " ms";
+  } else if (mode === "debt") {
+    box.className = "live-preview debt";
+    box.textContent = "Khoản nợ: " + fmtNegVND(Math.abs(r.value)) + " · " + r.elapsedMs + " ms";
+  } else if (mode === "teal") {
+    box.className = "live-preview teal";
+    box.textContent = "Mục tiêu: " + fmtVND(Math.abs(r.value)) + " · " + r.elapsedMs + " ms";
+  } else if (r.warnings.length) {
+    box.className = "live-preview warn";
+    box.textContent = "= " + r.display + " · " + r.elapsedMs + " ms (" + r.warnings.join(" · ") + ")";
+  } else {
+    box.className = "live-preview";
+    box.textContent = "= " + r.display + " · " + r.elapsedMs + " ms";
+  }
+  return r;
+}
+
+function extractMoneyPart(str) {
+  var firstDigit = -1;
+  for (var i = 0; i < str.length; i++) {
+    if (isDigitChar(str[i]) || (str[i] === "-" && i + 1 < str.length && isDigitChar(str[i + 1]))) { firstDigit = i; break; }
+  }
+  if (firstDigit === -1) return { textPart: str.trim(), exprPart: str.trim() };
+  return { textPart: str.slice(0, firstDigit).trim(), exprPart: str.slice(firstDigit).trim() };
+}
+
+function findBestMatchByName(list, hint) {
+  var cleanHint = stripAccent(hint || "").toLowerCase().trim();
+  if (!cleanHint || !list.length) return null;
+  for (var i = 0; i < list.length; i++) {
+    var nm = stripAccent(list[i].name).toLowerCase();
+    if (nm.indexOf(cleanHint) !== -1 || cleanHint.indexOf(nm) !== -1) return list[i];
+  }
+  var words = cleanHint.split(/\s+/).filter(function (w) { return w.length >= 2; });
+  for (var j = 0; j < list.length; j++) {
+    var nm2 = stripAccent(list[j].name).toLowerCase();
+    for (var k = 0; k < words.length; k++) {
+      if (nm2.indexOf(words[k]) !== -1) return list[j];
+    }
+  }
+  return null;
+}
+
+function parseQuickCommand(raw, targetState) {
+  var st = targetState || state;
+  var s = String(raw || "").trim();
+  if (!s) return { kind: "empty" };
+  var lower = stripAccent(s).toLowerCase();
+
+  // 1. ƯU TIÊN SỐ 1: TRẢ NỢ (PHẢI KIỂM TRA TRƯỚC TẠO NỢ)
+  var repayRe = /(^|\s)(tra no|dong no|thanh toan no|tra gop)\b/;
+  if (repayRe.test(lower)) {
+    var afterRepay = s.replace(/(trả\s*nợ|tra\s*no|đóng\s*nợ|dong\s*no|thanh\s*toán\s*nợ|thanh\s*toan\s*no|trả\s*góp|tra\s*gop)/i, "").trim();
+    var p1 = extractMoneyPart(afterRepay);
+    var activeDebts = (st.debts || []).filter(function (d) { return d.remaining > 0; }).sort(function (a, b) {
+      var ta = getDebtDueTimestamp(a) || 9e15, tb = getDebtDueTimestamp(b) || 9e15;
+      return ta - tb;
+    });
+    var matchedDebt = findBestMatchByName(activeDebts, p1.textPart) || activeDebts[0] || null;
+    return { kind: "debt_repay", hintName: p1.textPart, expr: p1.exprPart, matchedDebt: matchedDebt, activeDebts: activeDebts };
+  }
+
+  // 2. ƯU TIÊN SỐ 2: TIẾT KIỆM
+  var savRe = /(^|\s)(gui tiet kiem|tiet kiem|bo ong|de danh)\b|^tk\s+/;
+  if (savRe.test(lower)) {
+    var afterSav = s.replace(/^(gửi\s*tiết\s*kiệm|gui\s*tiet\s*kiem|tiết\s*kiệm|tiet\s*kiem|bỏ\s*ống|bo\s*ong|để\s*dành|de\s*danh|tk)\s*/i, "").trim();
+    var p2 = extractMoneyPart(afterSav);
+    var goals = st.savings || [];
+    var matchedGoal = findBestMatchByName(goals, p2.textPart) || goals[0] || null;
+    return { kind: "savings_deposit", hintName: p2.textPart, expr: p2.exprPart, matchedGoal: matchedGoal, goals: goals };
+  }
+
+  // 3. ƯU TIÊN SỐ 3: TẠO NỢ MỚI
+  if (/(^|\s)(no|vay|muon)\s+/.test(lower)) {
+    var afterDebt = s.replace(/^(nợ|vay|mượn|no|vay|muon)\s+/i, "").trim();
+    var p3 = extractMoneyPart(afterDebt);
+    return { kind: "debt_new", name: p3.textPart || afterDebt, expr: p3.exprPart };
+  }
+
+  // 4. THU / CHI THÔNG THƯỜNG
+  var isInc = /(^|\s)(thu|luong|thuong|thu nhap|ban do|duoc cho)\b|^\+/.test(lower);
+  var category = isInc ? "Lương" : "Khác";
+  if (/(an|com|bun|pho|tra sua|ca phe|cafe|banh|sang|trua|toi)/.test(lower)) category = "Ăn uống";
+  else if (/(xang|xe|grab|di lai|di chuyen|taxi)/.test(lower)) category = "Di chuyển";
+  else if (/(nha|tro|dien|nuoc|wifi|mang|hoa don)/.test(lower)) category = "Nhà cửa & Hóa đơn";
+  else if (/(phi|ship|chuyen khoan|ngan hang)/.test(lower)) category = "Phí dịch vụ & Ngân hàng";
+  else if (/(phim|game|giai tri|du lich)/.test(lower)) category = "Giải trí";
+  else if (/(thuoc|kham|benh|suc khoe|gym)/.test(lower)) category = "Sức khỏe";
+  else if (/(hoc|sach|khoa hoc)/.test(lower)) category = "Học tập";
+  else if (/(lai vay|tien lai)/.test(lower)) category = "Lãi vay";
+  else if (/(thuong|ban do|thu khac)/.test(lower)) category = "Thưởng/Thu khác";
+  else if (/(mua|shopee|quan ao)/.test(lower)) category = "Mua sắm";
+
+  var p4 = extractMoneyPart(s.replace(/^\+\s*/, ""));
+  var exprClean = p4.exprPart.replace(/\s+(ship|an|uong|tien|phi|mua|tra)\s*$/i, "").trim();
+  return { kind: "tx", type: isInc ? "income" : "expense", category: category, note: p4.textPart || s, expr: exprClean };
+}
+
+function updateQuickTargetHint() {
+  var sel = document.getElementById("quickTargetSelect");
+  var hint = document.getElementById("quickTargetHint");
+  if (!sel || !hint || !lastQuickParsed || !lastQuickParsed.parsed || !lastQuickParsed.parsed.ok) return;
+  var amt = Math.round(Math.abs(lastQuickParsed.parsed.value));
+  if (lastQuickParsed.cmd.kind === "debt_repay") {
+    var val = sel.value;
+    if (val === "__auto__") {
+      var totDebt = computeTotals(state).totalDebt;
+      hint.textContent = "Tổng dư nợ còn lại sau khi trả: " + fmtNegVND(Math.max(0, totDebt - amt));
+      hint.className = "tabular text-primary";
+    } else {
+      var d = state.debts.find(function (x) { return x.id === val; });
+      if (d) {
+        var rem = Math.max(0, d.remaining - amt);
+        hint.textContent = "Dư nợ '" + d.name + "' sau khi trả: " + fmtNegVND(rem) + (amt > d.remaining ? " (chỉ trừ tối đa " + fmtVND(d.remaining) + ")" : "");
+        hint.className = "tabular text-primary";
+      }
+    }
+  } else if (lastQuickParsed.cmd.kind === "savings_deposit") {
+    var gVal = sel.value;
+    if (gVal === "__new__") {
+      var newName = lastQuickParsed.cmd.hintName || "Quỹ tiết kiệm chung";
+      hint.textContent = "Sẽ tự tạo mục tiêu '" + newName + "' và nạp ngay +" + fmtVND(amt);
+      hint.className = "tabular text-teal";
+    } else {
+      var g = state.savings.find(function (x) { return x.id === gVal; });
+      if (g) {
+        var newSaved = g.saved + amt;
+        var remSav = Math.max(0, g.target - newSaved);
+        hint.textContent = remSav === 0
+          ? "Hoàn thành mục tiêu '" + g.name + "'! (Tổng đã nạp: " + fmtVND(newSaved) + ")"
+          : "Còn thiếu mục tiêu '" + g.name + "' sau khi thêm: " + fmtVND(remSav);
+        hint.className = "tabular text-teal";
+      }
+    }
+  }
+}
+
+function updateQuickPreview() {
+  var raw = document.getElementById("quickInput").value;
+  var box = document.getElementById("quickPreview");
+  var tBox = document.getElementById("quickTargetBox");
+  var tLbl = document.getElementById("quickTargetLabel");
+  var tSel = document.getElementById("quickTargetSelect");
+  setInlineError("quickError", "");
+  if (!raw.trim()) {
+    box.className = "live-preview hidden"; box.textContent = "";
+    tBox.classList.add("hidden"); lastQuickParsed = null; return;
+  }
+
+  var cmd = parseQuickCommand(raw, state);
+  var r = parseMoneyExpression(cmd.expr, state.settings);
+  lastQuickParsed = { cmd: cmd, parsed: r };
+
+  if (!r.ok) {
+    box.className = "live-preview err";
+    box.textContent = "⚠ " + r.error + " · " + r.elapsedMs + " ms";
+    tBox.classList.add("hidden");
+    return;
+  }
+
+  var amt = Math.round(Math.abs(r.value));
+  if (cmd.kind === "debt_repay") {
+    if (!cmd.activeDebts.length) {
+      box.className = "live-preview warn";
+      box.textContent = "TRẢ NỢ • -" + fmtVND(amt) + " — Hiện chưa có khoản nợ nào đang âm tiền!";
+      tBox.classList.add("hidden");
+      return;
+    }
+    box.className = "live-preview";
+    box.textContent = "TRẢ NỢ • -" + fmtVND(amt) + " · " + r.elapsedMs + " ms (Trừ thẳng vào mục nợ, không tính trùng chi tiêu)";
+    tLbl.textContent = "Chọn khoản nợ cần trừ:";
+    var prevVal = tSel.value;
+    var opts = cmd.activeDebts.map(function (d) {
+      return '<option value="' + d.id + '">' + esc(d.name) + ' (đang âm ' + fmtNegVND(d.remaining) + ')</option>';
+    }).join("") + '<option value="__auto__">Tự động trừ lần lượt các khoản nợ (ưu tiên gần hạn)</option>';
+    tSel.innerHTML = opts;
+    if (cmd.matchedDebt) tSel.value = cmd.matchedDebt.id;
+    else if (prevVal) tSel.value = prevVal;
+    tBox.classList.remove("hidden");
+    updateQuickTargetHint();
+    return;
+  }
+
+  if (cmd.kind === "savings_deposit") {
+    box.className = "live-preview teal";
+    box.textContent = "TIẾT KIỆM • +" + fmtVND(amt) + " · " + r.elapsedMs + " ms (Cộng vào quỹ tiết kiệm & trừ dần mục tiêu còn thiếu)";
+    tLbl.textContent = "Chọn mục tiêu tiết kiệm:";
+    var gOpts = cmd.goals.map(function (g) {
+      var rem = Math.max(0, g.target - g.saved);
+      return '<option value="' + g.id + '">' + esc(g.name) + ' (còn thiếu ' + fmtVND(rem) + ')</option>';
+    }).join("") + '<option value="__new__">+ Tạo mới: ' + esc(cmd.hintName || "Quỹ tiết kiệm chung") + '</option>';
+    tSel.innerHTML = gOpts;
+    tSel.value = cmd.matchedGoal ? cmd.matchedGoal.id : "__new__";
+    tBox.classList.remove("hidden");
+    updateQuickTargetHint();
+    return;
+  }
+
+  tBox.classList.add("hidden");
+  if (cmd.kind === "debt_new") {
+    box.className = "live-preview debt";
+    box.textContent = "TẠO NỢ MỚI • " + fmtNegVND(amt) + " · " + r.elapsedMs + " ms";
+    return;
+  }
+  box.className = r.warnings.length ? "live-preview warn" : "live-preview";
+  box.textContent = (cmd.type === "income" ? "THU NHẬP" : "CHI TIÊU") + " · " + cmd.category + " · = " + r.display + " · " + r.elapsedMs + " ms";
+}
+
+function addChip(inputId, chunk) {
+  var el = document.getElementById(inputId);
+  el.value = el.value.trim() ? el.value.trim() + " + " + chunk : chunk;
+  el.dispatchEvent(new Event("input"));
+}
+function clearField(inputId, previewId, errId) {
+  document.getElementById(inputId).value = "";
+  if (previewId) updatePreview(inputId, previewId, errId);
+  else if (errId) setInlineError(errId, "");
+}
+function toast(msg, type) {
+  var wrap = document.getElementById("toastWrap");
+  var el = document.createElement("div");
+  el.className = "toast " + (type || "");
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(function () { el.remove(); }, 2800);
+}
+function armedAction(btnId, fn, armedText) {
+  var btn = document.getElementById(btnId);
+  if (!btn) { fn(); return; }
+  if (armedButtons[btnId]) {
+    clearTimeout(armedButtons[btnId].timer);
+    btn.textContent = armedButtons[btnId].orig;
+    btn.classList.remove("btn-confirm-armed");
+    delete armedButtons[btnId];
+    fn();
+  } else {
+    var orig = btn.textContent;
+    btn.textContent = armedText || "Xác nhận xóa?";
+    btn.classList.add("btn-confirm-armed");
+    var timer = setTimeout(function () {
+      btn.textContent = orig;
+      btn.classList.remove("btn-confirm-armed");
+      delete armedButtons[btnId];
+    }, 3500);
+    armedButtons[btnId] = { orig: orig, timer: timer };
+  }
+}
+
+/* =========================================================================
+ * 6. DASHBOARD, BANNER NHẮC NỢ & ĐIỀU HƯỚNG
+ * ========================================================================= */
+function renderDashboard() {
+  var tot = computeTotals(state);
+  document.getElementById("kpiInitial").textContent = fmtVND(tot.initialCapital);
+  var av = document.getElementById("kpiAvailable");
+  av.textContent = fmtVND(tot.cashBalance);
+  av.className = "kpi-val tabular " + (tot.cashBalance >= 0 ? "text-green" : "text-red");
+
+  document.getElementById("kpiSavings").textContent = fmtVND(tot.totalSavings);
+  document.getElementById("kpiSavingsRemain").textContent = "Còn thiếu: " + fmtVND(tot.totalSavingsRemain);
+
+  document.getElementById("kpiDebt").textContent = fmtNegVND(tot.totalDebt);
+  document.getElementById("kpiDebtCount").textContent = tot.activeDebtCount + " khoản nợ";
+
+  var ne = document.getElementById("kpiNet");
+  ne.textContent = (tot.netWorth < 0 ? "-" : "") + fmtVND(Math.abs(tot.netWorth));
+  ne.className = "kpi-val tabular " + (tot.netWorth >= 0 ? "text-green" : "text-red");
+
+  var dBadge = document.getElementById("debtTabBadge");
+  dBadge.textContent = String(tot.activeDebtCount);
+  dBadge.classList.toggle("hidden", tot.activeDebtCount <= 0);
+
+  var sBadge = document.getElementById("savingsTabBadge");
+  sBadge.textContent = String(state.savings.length);
+  sBadge.classList.toggle("hidden", state.savings.length <= 0);
+
+  renderReminderBanner();
+}
+
+function renderReminderBanner() {
+  var box = document.getElementById("debtReminderBanner");
+  var nowTs = Date.now(), alerts = [], hasOverdue = false;
+  for (var i = 0; i < state.debts.length; i++) {
+    var d = state.debts[i];
+    if (d.remaining <= 0 || !d.dueDate) continue;
+    if (snoozedUntil[d.id] && nowTs < snoozedUntil[d.id]) continue;
+    var cd = computeCountdown(d, nowTs);
+    if (cd && cd.inRemindWindow) {
+      if (cd.status === "overdue") hasOverdue = true;
+      alerts.push({ debt: d, cd: cd });
+    }
+  }
+  if (!alerts.length) { box.className = "reminder-banner hidden"; box.innerHTML = ""; return; }
+  box.className = "reminder-banner" + (hasOverdue ? " overdue" : "");
+  box.innerHTML = '<div class="reminder-head">' +
+    '<div class="reminder-title">⏰ Nhắc đóng tiền trả nợ (' + alerts.length + ' khoản ' + (hasOverdue ? 'quá hạn / sắp đến hạn' : 'sắp đến hạn') + ')</div>' +
+    '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+    '<button type="button" class="btn btn-xs btn-soft" onclick="toggleSoundQuick()">' + (state.settings.soundEnabled ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt') + '</button>' +
+    '<button type="button" class="btn btn-xs btn-soft-primary" onclick="requestNotifPermission()">🔔 Thông báo</button></div></div>' +
+    alerts.map(function (a) {
+      return '<div class="reminder-item"><div><strong>' + esc(a.debt.name) + '</strong> <span class="tabular text-red">(' + fmtNegVND(a.debt.remaining) + ')</span> ' +
+        '<span data-countdown-debt-id="' + a.debt.id + '" class="' + a.cd.cls + '">' + a.cd.text + '</span></div>' +
+        '<div style="display:flex; gap:6px;">' +
+        '<button type="button" class="btn btn-xs btn-primary" onclick="payDebtFromBanner(\'' + a.debt.id + '\')">Trả ngay</button>' +
+        '<button type="button" class="btn btn-xs btn-soft" onclick="snoozeDebt(\'' + a.debt.id + '\')">Hoãn 1 giờ</button></div></div>';
+    }).join("");
+}
+
+function toggleSoundQuick() { state.settings.soundEnabled = !state.settings.soundEnabled; saveState(); syncSettingsUI(); renderReminderBanner(); }
+function snoozeDebt(id) { snoozedUntil[id] = Date.now() + 3600 * 1000; renderReminderBanner(); toast("Đã hoãn nhắc khoản nợ này trong 1 giờ."); }
+function payDebtFromBanner(id) { switchTab("debt"); openPayDebtId = id; openEditDebtId = null; renderDebts(); }
+
+function switchTab(tab) {
+  ["cashflow", "savings", "debt", "calc", "backup"].forEach(function (t) {
+    document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+    document.getElementById("tabBtn-" + t).classList.toggle("active", t === tab);
+  });
+  if (tab === "debt") renderSimulator();
+}
+function jumpToAddDebt() {
+  switchTab("debt");
+  setTimeout(function () { var inp = document.getElementById("debtAmount"); if (inp) { inp.focus(); inp.scrollIntoView({ behavior: "smooth", block: "center" }); } }, 50);
+}
+function jumpToAddSavings() {
+  switchTab("savings");
+  setTimeout(function () { var inp = document.getElementById("savTarget"); if (inp) { inp.focus(); inp.scrollIntoView({ behavior: "smooth", block: "center" }); } }, 50);
+}
+function toggleCapitalForm(force) {
+  var f = document.getElementById("capitalInlineForm");
+  var show = typeof force === "boolean" ? force : f.classList.contains("hidden");
+  f.classList.toggle("hidden", !show);
+  if (show) {
+    document.getElementById("capitalInput").value = state.initialCapital > 0 ? String(state.initialCapital) : "";
+    updatePreview("capitalInput", "capitalPreview", "capitalError", "");
+  }
+}
+function saveCapital(e) {
+  e.preventDefault();
+  var r = parseMoneyExpression(document.getElementById("capitalInput").value, state.settings);
+  if (!r.ok) { setInlineError("capitalError", r.error); return; }
+  state.initialCapital = Math.max(0, r.value);
+  saveState(); renderAll(); toggleCapitalForm(false);
+  toast("Đã cập nhật vốn ban đầu: " + fmtVND(state.initialCapital), "ok");
+}
+
+/* =========================================================================
+ * 7. LOGIC CỐT LÕI: NỢ, TIẾT KIỆM & GHI NHANH
+ * ========================================================================= */
+function addDebtRecord(targetState, opts) {
+  var parsed = parseMoneyExpression(opts.rawAmount, targetState.settings);
+  if (!parsed.ok) return { ok: false, error: parsed.error };
+  var amount = Math.round(Math.abs(parsed.value));
+  if (amount <= 0) return { ok: false, error: "Số tiền nợ phải lớn hơn 0" };
+  var name = (opts.name && String(opts.name).trim()) ? String(opts.name).trim() : "Khoản nợ #" + (targetState.debts.length + 1);
+  var debt = {
+    id: genId(), name: name, principal: amount, remaining: amount,
+    monthlyInterestRate: Math.max(0, Number(opts.rate) || 0),
+    dueDate: opts.dueDate || "", dueTime: opts.dueTime || "09:00",
+    recurrence: opts.recurrence === "monthly" ? "monthly" : "once",
+    remindBeforeHours: opts.remindBeforeHours != null ? Number(opts.remindBeforeHours) : 24,
+    note: opts.note || "", createdAt: new Date().toISOString(), payments: []
+  };
+  targetState.debts.unshift(debt);
+  return { ok: true, debt: debt };
+}
+
+function advanceMonthlyDueDate(d) {
+  if (!d || !d.dueDate) return;
+  var p = d.dueDate.split("-");
+  if (p.length !== 3) return;
+  var dt = new Date(Number(p[0]), Number(p[1]), Number(p[2]));
+  d.dueDate = dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
+  delete alertedOverdueIds[d.id];
+  delete snoozedUntil[d.id];
+}
+
+function repayDebt(targetState, debtId, rawPrincipal, rawInterest, txDateOverride) {
+  var d = targetState.debts.find(function (x) { return x.id === debtId; });
+  if (!d) return { ok: false, error: "Không tìm thấy khoản nợ" };
+  var pParsed = parseMoneyExpression(rawPrincipal, targetState.settings);
+  if (!pParsed.ok) return { ok: false, error: pParsed.error };
+  var payPrincipal = Math.min(Math.round(Math.abs(pParsed.value)), d.remaining);
+  if (payPrincipal <= 0) return { ok: false, error: "Số tiền trả gốc phải lớn hơn 0" };
+
+  var payInt = 0;
+  if (rawInterest && String(rawInterest).trim()) {
+    var iParsed = parseMoneyExpression(rawInterest, targetState.settings);
+    if (!iParsed.ok) return { ok: false, error: "Tiền lãi: " + iParsed.error };
+    payInt = Math.round(Math.abs(iParsed.value));
+  }
+  var nowIso = new Date().toISOString(), useDate = txDateOverride || todayStr(), txId = genId();
+  d.remaining = Math.max(0, d.remaining - payPrincipal);
+  if (!Array.isArray(d.payments)) d.payments = [];
+  d.payments.unshift({ id: genId(), txId: txId, amount: payPrincipal, paidAt: nowIso });
+  if (d.remaining > 0 && d.recurrence === "monthly" && d.dueDate) advanceMonthlyDueDate(d);
+
+  targetState.transactions.unshift({
+    id: txId, type: "debt_repay", amount: payPrincipal,
+    category: "Trả nợ: " + d.name, note: "Trả nợ gốc (không tính trùng chi tiêu)",
+    txDate: useDate, createdAt: nowIso, debtId: d.id, savingsId: ""
+  });
+  if (payInt > 0) {
+    targetState.transactions.unshift({
+      id: genId(), type: "expense", amount: payInt,
+      category: "Lãi vay", note: "Lãi phát sinh: " + d.name,
+      txDate: useDate, createdAt: nowIso, debtId: "", savingsId: ""
+    });
+  }
+  return { ok: true, payPrincipal: payPrincipal, payInt: payInt };
+}
+
+function repayDebtsCascade(targetState, totalAmount, txDateOverride) {
+  var remBudget = Math.round(Math.abs(Number(totalAmount) || 0));
+  if (remBudget <= 0) return { ok: false, error: "Số tiền phải lớn hơn 0" };
+  var active = targetState.debts.filter(function (d) { return d.remaining > 0; }).sort(function (a, b) {
+    return (getDebtDueTimestamp(a) || 9e15) - (getDebtDueTimestamp(b) || 9e15);
+  });
+  if (!active.length) return { ok: false, error: "Không có khoản nợ nào đang âm" };
+  var totalPaid = 0;
+  for (var i = 0; i < active.length && remBudget > 0; i++) {
+    var pay = Math.min(active[i].remaining, remBudget);
+    var res = repayDebt(targetState, active[i].id, String(pay), "", txDateOverride);
+    if (res.ok) { totalPaid += res.payPrincipal; remBudget -= res.payPrincipal; }
+  }
+  return { ok: totalPaid > 0, totalPaid: totalPaid };
+}
+
+function addSavingsGoal(targetState, opts) {
+  var tParsed = parseMoneyExpression(opts.rawTarget, targetState.settings);
+  if (!tParsed.ok) return { ok: false, error: tParsed.error };
+  var targetAmt = Math.round(Math.abs(tParsed.value));
+  if (targetAmt <= 0) return { ok: false, error: "Số tiền mục tiêu phải lớn hơn 0" };
+
+  var initAmt = 0;
+  if (opts.rawInitial && String(opts.rawInitial).trim()) {
+    var iParsed = parseMoneyExpression(opts.rawInitial, targetState.settings);
+    if (!iParsed.ok) return { ok: false, error: "Số tiền ban đầu: " + iParsed.error };
+    initAmt = Math.round(Math.abs(iParsed.value));
+  }
+  var nowIso = new Date().toISOString();
+  var name = (opts.name && String(opts.name).trim()) ? String(opts.name).trim() : "Mục tiêu tiết kiệm #" + (targetState.savings.length + 1);
+  var goal = {
+    id: genId(), name: name, target: targetAmt, saved: initAmt,
+    targetDate: opts.targetDate || "", note: opts.note || "", createdAt: nowIso,
+    history: initAmt > 0 ? [{ id: genId(), txId: "", kind: "deposit", amount: initAmt, at: nowIso, note: "Số dư ban đầu" }] : []
+  };
+  targetState.savings.unshift(goal);
+  return { ok: true, goal: goal };
+}
+
+function depositSavings(targetState, goalId, rawAmount, txDateOverride, noteOverride) {
+  var g = targetState.savings.find(function (x) { return x.id === goalId; });
+  if (!g) return { ok: false, error: "Không tìm thấy mục tiêu tiết kiệm" };
+  var p = parseMoneyExpression(rawAmount, targetState.settings);
+  if (!p.ok) return { ok: false, error: p.error };
+  var amt = Math.round(Math.abs(p.value));
+  if (amt <= 0) return { ok: false, error: "Số tiền nạp phải lớn hơn 0" };
+
+  var nowIso = new Date().toISOString(), useDate = txDateOverride || todayStr(), txId = genId();
+  g.saved += amt;
+  if (!Array.isArray(g.history)) g.history = [];
+  g.history.unshift({ id: genId(), txId: txId, kind: "deposit", amount: amt, at: nowIso, note: noteOverride || "Nạp tiết kiệm" });
+
+  targetState.transactions.unshift({
+    id: txId, type: "savings_deposit", amount: amt,
+    category: "Tiết kiệm: " + g.name, note: noteOverride || "Chuyển từ số dư khả dụng sang quỹ tiết kiệm",
+    txDate: useDate, createdAt: nowIso, debtId: "", savingsId: g.id
+  });
+  return { ok: true, amount: amt, goal: g };
+}
+
+function withdrawSavings(targetState, goalId, rawAmount, txDateOverride) {
+  var g = targetState.savings.find(function (x) { return x.id === goalId; });
+  if (!g) return { ok: false, error: "Không tìm thấy mục tiêu tiết kiệm" };
+  var p = parseMoneyExpression(rawAmount, targetState.settings);
+  if (!p.ok) return { ok: false, error: p.error };
+  var amt = Math.min(Math.round(Math.abs(p.value)), g.saved);
+  if (amt <= 0) return { ok: false, error: "Số tiền rút phải lớn hơn 0" };
+
+  var nowIso = new Date().toISOString(), useDate = txDateOverride || todayStr(), txId = genId();
+  g.saved = Math.max(0, g.saved - amt);
+  if (!Array.isArray(g.history)) g.history = [];
+  g.history.unshift({ id: genId(), txId: txId, kind: "withdraw", amount: amt, at: nowIso, note: "Rút về số dư khả dụng" });
+
+  targetState.transactions.unshift({
+    id: txId, type: "savings_withdraw", amount: amt,
+    category: "Rút tiết kiệm: " + g.name, note: "Hoàn tiền về số dư khả dụng",
+    txDate: useDate, createdAt: nowIso, debtId: "", savingsId: g.id
+  });
+  return { ok: true, amount: amt, goal: g };
+}
+
+function executeQuickCommand(targetState, raw, selectedTargetId, txDateOverride) {
+  var cmd = parseQuickCommand(raw, targetState);
+  if (cmd.kind === "empty") return { ok: false, error: "Hãy nhập nội dung và số tiền!" };
+  var r = parseMoneyExpression(cmd.expr, targetState.settings);
+  if (!r.ok || Math.round(Math.abs(r.value)) <= 0) return { ok: false, error: r.error || "Số tiền phải lớn hơn 0" };
+  var amt = Math.round(Math.abs(r.value));
+  var useDate = txDateOverride || todayStr();
+
+  if (cmd.kind === "debt_repay") {
+    if (!cmd.activeDebts.length) return { ok: false, error: "Bạn chưa có khoản nợ nào đang âm để trừ!" };
+    if (selectedTargetId === "__auto__") {
+      var cRes = repayDebtsCascade(targetState, amt, useDate);
+      return cRes.ok ? { ok: true, msg: "Đã tự động trừ " + fmtVND(cRes.totalPaid) + " vào các khoản nợ!" } : cRes;
+    }
+    var targetId = selectedTargetId || (cmd.matchedDebt && cmd.matchedDebt.id) || cmd.activeDebts[0].id;
+    var rRes = repayDebt(targetState, targetId, String(amt), "", useDate);
+    return rRes.ok ? { ok: true, msg: "Đã trả nợ " + fmtVND(rRes.payPrincipal) + "!" } : rRes;
+  }
+
+  if (cmd.kind === "savings_deposit") {
+    var gId = selectedTargetId;
+    if (!gId || gId === "__new__") {
+      if (!selectedTargetId && cmd.matchedGoal) gId = cmd.matchedGoal.id;
+      else {
+        var newGoal = addSavingsGoal(targetState, { name: cmd.hintName || "Quỹ tiết kiệm chung", rawTarget: String(amt * 10), rawInitial: "0" });
+        if (!newGoal.ok) return newGoal;
+        gId = newGoal.goal.id;
+      }
+    }
+    var sRes = depositSavings(targetState, gId, String(amt), useDate, "Ghi nhanh: " + raw);
+    return sRes.ok ? { ok: true, msg: "Đã nạp +" + fmtVND(sRes.amount) + " vào '" + sRes.goal.name + "'!" } : sRes;
+  }
+
+  if (cmd.kind === "debt_new") {
+    var dRes = addDebtRecord(targetState, { name: cmd.name, rawAmount: String(amt), note: "Ghi nhanh: " + raw });
+    return dRes.ok ? { ok: true, msg: "Đã thêm khoản nợ: " + dRes.debt.name + " (" + fmtNegVND(dRes.debt.remaining) + ")" } : dRes;
+  }
+
+  targetState.transactions.unshift({
+    id: genId(), type: cmd.type, amount: amt,
+    category: cmd.category, note: cmd.note, txDate: useDate, createdAt: new Date().toISOString(), debtId: "", savingsId: ""
+  });
+  return { ok: true, msg: "Đã lưu " + (cmd.type === "income" ? "thu nhập " : "chi tiêu ") + fmtVND(amt) + "!" };
+}
+
+/* =========================================================================
+ * 8. TAB 1: THU CHI HÀNG NGÀY
+ * ========================================================================= */
+function setTxType(type) {
+  currentTxType = type;
+  document.getElementById("btnSegExp").className = type === "expense" ? "seg-btn active-exp" : "seg-btn";
+  document.getElementById("btnSegInc").className = type === "income" ? "seg-btn active-inc" : "seg-btn";
+  var btn = document.getElementById("txSubmitBtn");
+  btn.className = type === "expense" ? "btn btn-red btn-block" : "btn btn-green btn-block";
+  btn.textContent = type === "expense" ? "Lưu chi tiêu" : "Lưu thu nhập";
+  document.getElementById("txBar").className = type === "expense" ? "bar red" : "bar green";
+}
+function fillQuick(txt) { document.getElementById("quickInput").value = txt; updateQuickPreview(); }
+
+function handleQuickSubmit(e) {
+  e.preventDefault();
+  var raw = document.getElementById("quickInput").value.trim();
+  var sel = document.getElementById("quickTargetSelect");
+  var tBox = document.getElementById("quickTargetBox");
+  var selectedId = (!tBox.classList.contains("hidden") && sel) ? sel.value : "";
+  var qDate = document.getElementById("quickDate").value || todayStr();
+
+  var res = executeQuickCommand(state, raw, selectedId, qDate);
+  if (!res.ok) { setInlineError("quickError", res.error); return; }
+  document.getElementById("quickInput").value = "";
+  updateQuickPreview();
+  saveState(); renderAll();
+  toast(res.msg, "ok");
+}
+
+function handleTxSubmit(e) {
+  e.preventDefault();
+  var r = parseMoneyExpression(document.getElementById("txAmount").value, state.settings);
+  if (!r.ok || Math.round(Math.abs(r.value)) <= 0) { setInlineError("txError", r.error || "Số tiền phải lớn hơn 0"); return; }
+  var txDate = document.getElementById("txDate").value || todayStr(), nowIso = new Date().toISOString();
+  state.transactions.unshift({
+    id: genId(), type: currentTxType, amount: Math.round(Math.abs(r.value)),
+    category: document.getElementById("txCategory").value,
+    note: document.getElementById("txNote").value.trim(),
+    txDate: txDate, createdAt: nowIso, debtId: "", savingsId: ""
+  });
+  document.getElementById("txAmount").value = "";
+  document.getElementById("txNote").value = "";
+  updatePreview("txAmount", "txPreview", "txError", "");
+  document.getElementById("statMonth").value = txDate.slice(0, 7);
+  saveState(); renderAll();
+  toast("Đã lưu lúc " + formatDateTimeFull(nowIso), "ok");
+}
+
+function deleteTxById(targetState, id) {
+  var idx = targetState.transactions.findIndex(function (t) { return t.id === id; });
+  if (idx === -1) return false;
+  var tx = targetState.transactions[idx];
+  if ((tx.type === "debt_repay" || tx.type === "debt_payment") && tx.debtId) {
+    var d = targetState.debts.find(function (x) { return x.id === tx.debtId; });
+    if (d) {
+      d.remaining = Math.min(d.principal, d.remaining + tx.amount);
+      d.payments = (d.payments || []).filter(function (p) { return p.txId !== id; });
+    }
+  } else if (tx.type === "savings_deposit" && tx.savingsId) {
+    var g1 = targetState.savings.find(function (x) { return x.id === tx.savingsId; });
+    if (g1) { g1.saved = Math.max(0, g1.saved - tx.amount); g1.history = (g1.history || []).filter(function (h) { return h.txId !== id; }); }
+  } else if (tx.type === "savings_withdraw" && tx.savingsId) {
+    var g2 = targetState.savings.find(function (x) { return x.id === tx.savingsId; });
+    if (g2) { g2.saved += tx.amount; g2.history = (g2.history || []).filter(function (h) { return h.txId !== id; }); }
+  }
+  targetState.transactions.splice(idx, 1);
+  return true;
+}
+function uiDeleteTx(id) { if (deleteTxById(state, id)) { saveState(); renderAll(); toast("Đã xóa giao dịch."); } }
+
+function onFilterScopeChange() {
+  var scope = document.getElementById("txFilterScope").value, dateEl = document.getElementById("txFilterDate");
+  dateEl.classList.toggle("hidden", scope !== "date");
+  if (scope === "date" && !dateEl.value) dateEl.value = todayStr();
+  renderTxList();
+}
+
+function renderCashflow() {
+  var month = document.getElementById("statMonth").value || monthStr();
+  var mTxs = state.transactions.filter(function (t) { return (t.txDate || "").startsWith(month); });
+  var inc = 0, exp = 0, byCat = {};
+  for (var i = 0; i < mTxs.length; i++) {
+    var t = mTxs[i];
+    if (t.type === "income") inc += t.amount;
+    else if (t.type === "expense") { exp += t.amount; byCat[t.category] = (byCat[t.category] || 0) + t.amount; }
+  }
+  document.getElementById("mIncome").textContent = fmtVND(inc);
+  document.getElementById("mExpense").textContent = fmtVND(exp);
+  var diff = inc - exp, dEl = document.getElementById("mDiff");
+  dEl.textContent = (diff > 0 ? "+" : diff < 0 ? "-" : "") + fmtVND(Math.abs(diff));
+  dEl.className = "val tabular " + (diff > 0 ? "text-green" : diff < 0 ? "text-red" : "");
+
+  var entries = Object.entries(byCat).sort(function (a, b) { return b[1] - a[1]; });
+  var barEl = document.getElementById("catBars");
+  barEl.innerHTML = !entries.length
+    ? '<div class="empty">Chưa có chi tiêu tháng này.</div>'
+    : entries.map(function (pair) {
+        var pct = exp > 0 ? Math.round((pair[1] / exp) * 100) : 0;
+        var color = pair[0] === "Lãi vay" ? "#d97706" : pair[0] === "Phí dịch vụ & Ngân hàng" ? "#2563eb" : "#dc2626";
+        return '<div><div class="bar-item-head"><strong>' + esc(pair[0]) + '</strong><span class="tabular">' + fmtVND(pair[1]) + ' (' + pct + '%)</span></div><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + color + ';"></div></div></div>';
+      }).join("");
+  renderTxList();
+}
+
+function renderTxList() {
+  var scope = document.getElementById("txFilterScope").value;
+  var filterDate = document.getElementById("txFilterDate").value || todayStr();
+  var month = document.getElementById("statMonth").value || monthStr();
+  var fType = document.getElementById("txFilterType").value;
+  var q = stripAccent(document.getElementById("txSearch").value.trim().toLowerCase());
+  var today = todayStr();
+
+  var list = state.transactions.filter(function (t) {
+    if (scope === "today" && t.txDate !== today) return false;
+    if (scope === "date" && t.txDate !== filterDate) return false;
+    if (scope === "month" && !(t.txDate || "").startsWith(month)) return false;
+    if (fType !== "all" && t.type !== fType) return false;
+    if (q && stripAccent((t.category + " " + (t.note || "")).toLowerCase()).indexOf(q) === -1) return false;
+    return true;
+  }).sort(function (a, b) {
+    var dCmp = (b.txDate || "").localeCompare(a.txDate || "");
+    return dCmp !== 0 ? dCmp : (b.createdAt || "").localeCompare(a.createdAt || "");
+  });
+
+  var el = document.getElementById("txList");
+  if (!list.length) { el.innerHTML = '<div class="empty">Không có giao dịch nào phù hợp.</div>'; return; }
+
+  var groups = {}, order = [];
+  for (var i = 0; i < list.length; i++) {
+    var tx = list[i], key = tx.txDate || "Khác";
+    if (!groups[key]) { groups[key] = { inc: 0, exp: 0, items: [] }; order.push(key); }
+    groups[key].items.push(tx);
+    if (tx.type === "income") groups[key].inc += tx.amount;
+    else if (tx.type === "expense") groups[key].exp += tx.amount;
+  }
+
+  el.innerHTML = order.map(function (dayKey) {
+    var g = groups[dayKey], hd = formatDayHeading(dayKey);
+    var rowsHtml = g.items.map(function (t) {
+      var tagCls = "tag-exp", tagLbl = "Chi", amtCls = "text-red", sign = "-";
+      if (t.type === "income") { tagCls = "tag-inc"; tagLbl = "Thu"; amtCls = "text-green"; sign = "+"; }
+      else if (t.type === "debt_repay" || t.type === "debt_payment") { tagCls = "tag-debt"; tagLbl = "Trả nợ"; amtCls = "text-primary"; sign = "-"; }
+      else if (t.type === "savings_deposit") { tagCls = "tag-sav"; tagLbl = "Tiết kiệm"; amtCls = "text-teal"; sign = "+"; }
+      else if (t.type === "savings_withdraw") { tagCls = "tag-sav"; tagLbl = "Rút TK"; amtCls = "text-amber"; sign = "+"; }
+      var bid = "delTx_" + t.id;
+      var cd = new Date(t.createdAt);
+      var cYmd = isNaN(cd.getTime()) ? "" : (cd.getFullYear() + "-" + pad2(cd.getMonth() + 1) + "-" + pad2(cd.getDate()));
+      var diffDay = cYmd && cYmd !== t.txDate;
+      return '<div class="tx-row"><div class="tx-left"><div class="tx-top"><span class="tag ' + tagCls + '">' + tagLbl + '</span><span class="tx-cat">' + esc(t.category) + '</span></div>' +
+        (t.note ? '<div class="tx-note">' + esc(t.note) + '</div>' : '') +
+        '<div class="tx-ts tabular ' + (diffDay ? 'diff-day' : '') + '">Nhập lúc ' + esc(formatDateTimeFull(t.createdAt)) + (diffDay ? ' (khác ngày)' : '') + '</div></div>' +
+        '<div class="tx-right"><span class="tx-amt tabular ' + amtCls + '">' + sign + fmtVND(t.amount) + '</span>' +
+        '<button type="button" id="' + bid + '" class="btn btn-soft-red btn-xs" onclick="armedAction(\'' + bid + '\', function(){uiDeleteTx(\'' + t.id + '\');}, \'Xóa?\')">✕</button></div></div>';
+    }).join("");
+
+    return '<div class="day-group"><div class="day-group-head">' +
+      '<div>📅 ' + esc(hd.text) + (hd.badge ? '<span class="day-badge ' + (hd.isFuture ? 'future' : '') + '">' + esc(hd.badge) + '</span>' : '') + '</div>' +
+      '<div class="day-group-totals tabular">' +
+      (g.inc > 0 ? '<span class="text-green">Thu: +' + fmtVND(g.inc) + '</span>' : '') +
+      (g.exp > 0 ? '<span class="text-red">Chi: -' + fmtVND(g.exp) + '</span>' : '') +
+      '</div></div><div class="tx-list">' + rowsHtml + '</div></div>';
+  }).join("");
+}
+
+/* =========================================================================
+ * 9. TAB 2: TIẾT KIỆM
+ * ========================================================================= */
+function handleAddSavings(e) {
+  e.preventDefault();
+  var res = addSavingsGoal(state, {
+    name: document.getElementById("savName").value.trim(),
+    rawTarget: document.getElementById("savTarget").value,
+    rawInitial: document.getElementById("savInitial").value,
+    targetDate: document.getElementById("savDate").value || "",
+    note: document.getElementById("savNote").value.trim()
+  });
+  if (!res.ok) { setInlineError("savTargetError", res.error); return; }
+  document.getElementById("savName").value = "";
+  document.getElementById("savTarget").value = "";
+  document.getElementById("savInitial").value = "";
+  document.getElementById("savDate").value = "";
+  document.getElementById("savNote").value = "";
+  updatePreview("savTarget", "savTargetPreview", "savTargetError", "teal");
+  updatePreview("savInitial", "savInitialPreview", "", "");
+  saveState(); renderAll();
+  toast("Đã tạo mục tiêu tiết kiệm: " + res.goal.name, "ok");
+}
+
+function uiDepositSavings(id, rawOverride) {
+  var inp = document.getElementById("savAddIn_" + id);
+  var raw = rawOverride != null ? String(rawOverride) : (inp ? inp.value : "");
+  var res = depositSavings(state, id, raw, todayStr(), "Nạp từ mục Tiết Kiệm");
+  if (!res.ok) { setInlineError("savAddErr_" + id, res.error); return; }
+  saveState(); renderAll();
+  toast("Đã nạp +" + fmtVND(res.amount) + " vào '" + res.goal.name + "'!", "ok");
+}
+
+function uiWithdrawSavings(id) {
+  var inp = document.getElementById("savWdIn_" + id);
+  var res = withdrawSavings(state, id, inp ? inp.value : "", todayStr());
+  if (!res.ok) { setInlineError("savWdErr_" + id, res.error); return; }
+  openSavWithdrawId = null;
+  saveState(); renderAll();
+  toast("Đã rút " + fmtVND(res.amount) + " về số dư khả dụng!", "ok");
+}
+
+function uiSaveEditSavings(id) {
+  var g = state.savings.find(function (x) { return x.id === id; });
+  if (!g) return;
+  var r = parseMoneyExpression(document.getElementById("savEdTar_" + id).value, state.settings);
+  if (!r.ok || Math.abs(r.value) <= 0) { setInlineError("savEdErr_" + id, r.error || "Mục tiêu phải > 0"); return; }
+  var nm = document.getElementById("savEdName_" + id).value.trim();
+  if (nm) g.name = nm;
+  g.target = Math.round(Math.abs(r.value));
+  g.targetDate = document.getElementById("savEdDate_" + id).value || "";
+  openSavEditId = null;
+  saveState(); renderAll();
+  toast("Đã cập nhật mục tiêu tiết kiệm!", "ok");
+}
+
+function deleteSavingsById(id) {
+  state.savings = state.savings.filter(function (g) { return g.id !== id; });
+  saveState(); renderAll(); toast("Đã xóa mục tiêu tiết kiệm.");
+}
+
+function renderSavings() {
+  var tot = computeTotals(state);
+  document.getElementById("savSumTarget").textContent = fmtVND(tot.totalSavingsTarget);
+  document.getElementById("savSumSaved").textContent = fmtVND(tot.totalSavings);
+  document.getElementById("savSumRemain").textContent = fmtVND(tot.totalSavingsRemain);
+  var pctAll = tot.totalSavingsTarget > 0 ? Math.min(100, Math.round((tot.totalSavings / tot.totalSavingsTarget) * 100)) : 0;
+  document.getElementById("savSumPct").textContent = pctAll + "%";
+
+  var el = document.getElementById("savingsList");
+  if (!state.savings.length) {
+    el.innerHTML = '<div class="empty" style="grid-column:1/-1;">Chưa có mục tiêu tiết kiệm nào. Hãy tạo mục tiêu bên trái hoặc gõ <code>tiết kiệm 500k</code> ở Ghi nhanh!</div>';
+    return;
+  }
+
+  el.innerHTML = state.savings.map(function (g) {
+    var remain = Math.max(0, g.target - g.saved);
+    var excess = Math.max(0, g.saved - g.target);
+    var pct = g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 100;
+    var done = remain === 0 && g.target > 0;
+    var bid = "delSav_" + g.id;
+
+    var paceHtml = "";
+    if (!done && g.targetDate) {
+      var daysLeft = Math.ceil((new Date(g.targetDate + "T23:59:59").getTime() - Date.now()) / 86400000);
+      if (daysLeft > 0) {
+        var perDay = Math.ceil(remain / daysLeft);
+        var perMonth = Math.ceil(remain / Math.max(1, daysLeft / 30));
+        paceHtml = '<span>Cần ~' + fmtVND(perDay) + '/ngày (~' + fmtVND(perMonth) + '/tháng)</span>';
+      }
+    }
+
+    var extra = "";
+    if (openSavWithdrawId === g.id) {
+      extra = '<div class="pay-box"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">Rút bớt tiền về Số dư khả dụng</div>' +
+        '<input id="savWdIn_' + g.id + '" class="input input-money" placeholder="VD: 500k" oninput="updatePreview(\'savWdIn_' + g.id + '\',\'savWdPv_' + g.id + '\',\'savWdErr_' + g.id + '\',\'\')">' +
+        '<div id="savWdPv_' + g.id + '" class="live-preview hidden" style="margin-top:4px;"></div>' +
+        '<div id="savWdErr_' + g.id + '" class="inline-error hidden"></div>' +
+        '<div style="display:flex;gap:6px;margin-top:8px;">' +
+        '<button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="uiWithdrawSavings(\'' + g.id + '\')">Xác nhận rút</button>' +
+        '<button type="button" class="btn btn-soft btn-sm" onclick="openSavWithdrawId=null;renderSavings();">Đóng</button></div></div>';
+    } else if (openSavEditId === g.id) {
+      extra = '<div class="pay-box"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">Sửa mục tiêu</div>' +
+        '<input id="savEdName_' + g.id + '" class="input" value="' + esc(g.name) + '" style="margin-bottom:6px;">' +
+        '<input id="savEdTar_' + g.id + '" class="input input-money" value="' + g.target + '" oninput="updatePreview(\'savEdTar_' + g.id + '\',\'savEdPv_' + g.id + '\',\'savEdErr_' + g.id + '\',\'teal\')">' +
+        '<div id="savEdPv_' + g.id + '" class="live-preview teal hidden" style="margin-top:4px;"></div>' +
+        '<div id="savEdErr_' + g.id + '" class="inline-error hidden"></div>' +
+        '<input type="date" id="savEdDate_' + g.id + '" class="input" value="' + esc(g.targetDate) + '" style="margin-top:6px;">' +
+        '<div style="display:flex;gap:6px;margin-top:8px;">' +
+        '<button type="button" class="btn btn-teal btn-sm" style="flex:1;" onclick="uiSaveEditSavings(\'' + g.id + '\')">Lưu thay đổi</button>' +
+        '<button type="button" class="btn btn-soft btn-sm" onclick="openSavEditId=null;renderSavings();">Đóng</button></div></div>';
+    }
+
+    var histHtml = "";
+    if (g.history && g.history.length) {
+      histHtml = '<div class="pay-history"><div style="font-weight:700;color:var(--text-muted);">Lịch sử nạp/rút (' + g.history.length + ' lần):</div>' +
+        g.history.slice(0, 3).map(function (h) {
+          var isWd = h.kind === "withdraw";
+          return '<div style="display:flex;justify-content:space-between;gap:8px;"><span class="tabular ' + (isWd ? 'text-amber' : 'text-teal') + '">' + (isWd ? '-' : '+') + fmtVND(h.amount) + '</span><span class="tabular" style="color:var(--text-subtle);">' + formatDateTimeFull(h.at) + '</span></div>';
+        }).join("") + '</div>';
+    }
+
+    return '<div class="item-card ' + (done ? 'savings-done' : 'savings-card') + '">' +
+      '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;"><div>' +
+      '<div style="font-size:15px;font-weight:800;">' + esc(g.name) + '</div>' +
+      '<div class="meta-pills">' +
+      (done ? '<span class="done-pill">🎉 Hoàn thành mục tiêu!' + (excess > 0 ? ' (+' + fmtVND(excess) + ' vượt mục tiêu)' : '') + '</span>' : '') +
+      (g.targetDate ? '<span class="due">Đích ' + fmtDate(g.targetDate) + '</span>' : '') +
+      paceHtml + '</div></div>' +
+      '<button type="button" id="' + bid + '" class="btn btn-soft-red btn-xs" onclick="armedAction(\'' + bid + '\', function(){deleteSavingsById(\'' + g.id + '\');}, \'Xóa?\')">✕</button></div>' +
+      '<div class="sav-tri">' +
+      '<div class="sav-tri-cell"><div class="lbl">Mục tiêu</div><div class="val tabular">' + fmtVND(g.target) + '</div></div>' +
+      '<div class="sav-tri-cell"><div class="lbl">Đã nạp</div><div class="val tabular text-teal">' + fmtVND(g.saved) + '</div></div>' +
+      '<div class="sav-tri-cell"><div class="lbl">Còn thiếu</div><div class="val tabular ' + (done ? 'text-green' : 'text-amber') + '">' + fmtVND(remain) + '</div></div></div>' +
+      '<div><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + (done ? '#059669' : '#0d9488') + ';"></div></div>' +
+      '<div style="font-size:11px;color:var(--text-subtle);margin-top:3px;">Tiến độ: ' + pct + '%</div></div>' +
+      '<div class="pay-box"><div style="display:flex;gap:6px;">' +
+      '<input id="savAddIn_' + g.id + '" class="input input-money" style="min-height:38px;" placeholder="Thêm tiền: 500k, 1tr..." oninput="updatePreview(\'savAddIn_' + g.id + '\',\'savAddPv_' + g.id + '\',\'savAddErr_' + g.id + '\',\'\')">' +
+      '<button type="button" class="btn btn-teal btn-sm" onclick="uiDepositSavings(\'' + g.id + '\')">+ Nạp</button></div>' +
+      '<div id="savAddPv_' + g.id + '" class="live-preview hidden" style="margin-top:4px;"></div>' +
+      '<div id="savAddErr_' + g.id + '" class="inline-error hidden"></div>' +
+      '<div class="chip-row">' +
+      '<button type="button" class="chip" onclick="uiDepositSavings(\'' + g.id + '\',\'100k\')">+100k</button>' +
+      '<button type="button" class="chip" onclick="uiDepositSavings(\'' + g.id + '\',\'500k\')">+500k</button>' +
+      '<button type="button" class="chip" onclick="uiDepositSavings(\'' + g.id + '\',\'1tr\')">+1tr</button>' +
+      (!done ? '<button type="button" class="chip" style="color:var(--teal-dark);border-color:var(--teal-border);" onclick="uiDepositSavings(\'' + g.id + '\',\'' + remain + '\')">Đóng đủ (' + fmtVND(remain) + ')</button>' : '') +
+      '</div></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+      '<button type="button" class="btn btn-soft btn-sm" onclick="openSavEditId=(openSavEditId===\'' + g.id + '\'?null:\'' + g.id + '\');openSavWithdrawId=null;renderSavings();">Sửa mục tiêu</button>' +
+      (g.saved > 0 ? '<button type="button" class="btn btn-soft-amber btn-sm" onclick="openSavWithdrawId=(openSavWithdrawId===\'' + g.id + '\'?null:\'' + g.id + '\');openSavEditId=null;renderSavings();">Rút bớt</button>' : '') +
+      '</div>' + extra + histHtml + '</div>';
+  }).join("");
+}
+
+/* =========================================================================
+ * 10. TAB 3: MỤC ÂM TIỀN / NỢ
+ * ========================================================================= */
+function setQuickDueDate(days) { document.getElementById("debtDueDate").value = offsetDateStr(days); }
+function setQuickDueEndOfMonth() {
+  var d = new Date(), end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+  document.getElementById("debtDueDate").value = end.getFullYear() + "-" + pad2(end.getMonth() + 1) + "-" + pad2(end.getDate());
+}
+
+function handleAddDebt(e) {
+  e.preventDefault();
+  var res = addDebtRecord(state, {
+    name: document.getElementById("debtName").value.trim(),
+    rawAmount: document.getElementById("debtAmount").value,
+    rate: parseFloat(document.getElementById("debtRate").value) || 0,
+    dueDate: document.getElementById("debtDueDate").value || "",
+    dueTime: document.getElementById("debtDueTime").value || "09:00",
+    recurrence: document.getElementById("debtRecurrence").value,
+    remindBeforeHours: Number(document.getElementById("debtRemindBefore").value),
+    note: document.getElementById("debtNote").value.trim()
+  });
+  if (!res.ok) { setInlineError("debtError", res.error); return; }
+  document.getElementById("debtName").value = "";
+  document.getElementById("debtAmount").value = "";
+  document.getElementById("debtRate").value = "0";
+  document.getElementById("debtNote").value = "";
+  updatePreview("debtAmount", "debtPreview", "debtError", "debt");
+  saveState(); renderAll();
+  toast("Đã thêm khoản nợ: " + res.debt.name + " (" + fmtNegVND(res.debt.remaining) + ")", "ok");
+}
+
+function uiAdvancePeriod(id) {
+  var d = state.debts.find(function (x) { return x.id === id; });
+  if (!d) return;
+  advanceMonthlyDueDate(d); saveState(); renderAll();
+  toast("Đã chuyển hạn trả sang " + fmtDate(d.dueDate), "ok");
+}
+
+function downloadDebtICS(id) {
+  var d = state.debts.find(function (x) { return x.id === id; });
+  if (!d || !d.dueDate) { toast("Khoản nợ này chưa có ngày đến hạn!", "err"); return; }
+  var p = d.dueDate.split("-"), tp = (d.dueTime || "09:00").split(":");
+  var dtStart = p[0] + p[1] + p[2] + "T" + pad2(Number(tp[0]) || 9) + pad2(Number(tp[1]) || 0) + "00";
+  var dtEnd = p[0] + p[1] + p[2] + "T" + pad2(Math.min(23, (Number(tp[0]) || 9) + 1)) + pad2(Number(tp[1]) || 0) + "00";
+  var trigger = d.remindBeforeHours > 0 ? ("-PT" + d.remindBeforeHours + "H") : "-PT5M";
+  var lines = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SoTienNo//Offline//VI", "BEGIN:VEVENT",
+    "UID:debt-" + d.id + "@sotienno.local", "DTSTART:" + dtStart, "DTEND:" + dtEnd,
+    "SUMMARY:Đóng tiền trả nợ: " + d.name + " (" + fmtNegVND(d.remaining) + ")",
+    "DESCRIPTION:Dư nợ: " + fmtVND(d.remaining) + (d.note ? " - " + d.note : ""),
+    d.recurrence === "monthly" ? "RRULE:FREQ=MONTHLY" : "",
+    "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Nhắc đóng tiền trả nợ " + d.name, "TRIGGER:" + trigger, "END:VALARM",
+    "END:VEVENT", "END:VCALENDAR"
+  ].filter(Boolean).join("\r\n");
+  downloadBlob("\uFEFF" + lines, "nhac_no_" + stripAccent(d.name).replace(/[^a-zA-Z0-9]+/g, "_").toLowerCase() + ".ics", "text/calendar;charset=utf-8;");
+  toast("Đã tải lịch nhắc (.ics)!", "ok");
+}
+
+function togglePayBox(id) { openPayDebtId = openPayDebtId === id ? null : id; openEditDebtId = null; renderDebts(); }
+function toggleEditDebtBox(id) { openEditDebtId = openEditDebtId === id ? null : id; openPayDebtId = null; renderDebts(); }
+function setPayRatio(id, ratio) {
+  var d = state.debts.find(function (x) { return x.id === id; });
+  if (!d) return;
+  var el = document.getElementById("payIn_" + id);
+  if (el) { el.value = String(Math.round(d.remaining * ratio)); updatePreview("payIn_" + id, "payPv_" + id, "payErr_" + id, ""); }
+}
+function confirmPayDebt(id) {
+  var res = repayDebt(state, id, document.getElementById("payIn_" + id).value, (document.getElementById("intIn_" + id) || {}).value || "");
+  if (!res.ok) { setInlineError("payErr_" + id, res.error); return; }
+  openPayDebtId = null; saveState(); renderAll();
+  toast("Đã trả " + fmtVND(res.payPrincipal) + " lúc " + formatTimeHMS(new Date()) + "!", "ok");
+}
+function confirmEditDebt(id) {
+  var d = state.debts.find(function (x) { return x.id === id; });
+  if (!d) return;
+  var r = parseMoneyExpression(document.getElementById("editRem_" + id).value, state.settings);
+  if (!r.ok) { setInlineError("editErr_" + id, r.error); return; }
+  var newRem = Math.round(Math.abs(r.value));
+  d.remaining = newRem; if (newRem > d.principal) d.principal = newRem;
+  d.dueDate = document.getElementById("editDueDate_" + id).value || "";
+  d.dueTime = document.getElementById("editDueTime_" + id).value || "09:00";
+  d.recurrence = document.getElementById("editRec_" + id).value;
+  d.remindBeforeHours = Number(document.getElementById("editRemind_" + id).value);
+  delete alertedOverdueIds[d.id]; delete snoozedUntil[d.id];
+  openEditDebtId = null; saveState(); renderAll();
+  toast("Đã cập nhật khoản nợ & giờ nhắc!", "ok");
+}
+function deleteDebtById(id) { state.debts = state.debts.filter(function (d) { return d.id !== id; }); saveState(); renderAll(); toast("Đã xóa khoản nợ."); }
+
+function renderDebts() {
+  var active = state.debts.filter(function (d) { return d.remaining > 0; });
+  var settled = state.debts.filter(function (d) { return d.remaining <= 0; });
+  var nowTs = Date.now();
+
+  function cardHtml(d, done) {
+    var paid = Math.max(0, d.principal - d.remaining);
+    var pct = d.principal > 0 ? Math.min(100, Math.round((paid / d.principal) * 100)) : 100;
+    var bid = "delDebt_" + d.id, cd = !done ? computeCountdown(d, nowTs) : null, extra = "";
+
+    if (!done && openPayDebtId === d.id) {
+      var sugInt = d.monthlyInterestRate > 0 ? Math.round(d.remaining * d.monthlyInterestRate / 100) : "";
+      extra = '<div class="pay-box"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">Trả nợ gốc (không tính trùng chi tiêu)</div>' +
+        '<input id="payIn_' + d.id + '" class="input input-money" placeholder="VD: 2tr5, 500k" oninput="updatePreview(\'payIn_' + d.id + '\',\'payPv_' + d.id + '\',\'payErr_' + d.id + '\',\'\')">' +
+        '<div id="payPv_' + d.id + '" class="live-preview hidden" style="margin-top:4px;"></div>' +
+        '<div id="payErr_' + d.id + '" class="inline-error hidden"></div>' +
+        '<div class="chip-row"><button type="button" class="chip" onclick="setPayRatio(\'' + d.id + '\',0.25)">25%</button>' +
+        '<button type="button" class="chip" onclick="setPayRatio(\'' + d.id + '\',0.5)">50%</button>' +
+        '<button type="button" class="chip" onclick="setPayRatio(\'' + d.id + '\',1)">100%</button></div>' +
+        '<div style="font-size:12px;font-weight:700;margin:8px 0 4px;">Lãi phát sinh (tùy chọn — ghi vào Chi tiêu)</div>' +
+        '<input id="intIn_' + d.id + '" class="input" value="' + sugInt + '" placeholder="VD: 50k">' +
+        '<div style="display:flex;gap:6px;margin-top:8px;">' +
+        '<button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="confirmPayDebt(\'' + d.id + '\')">Xác nhận trả</button>' +
+        '<button type="button" class="btn btn-soft btn-sm" onclick="togglePayBox(null)">Đóng</button></div></div>';
+    } else if (openEditDebtId === d.id) {
+      extra = '<div class="pay-box"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">Chỉnh dư nợ &amp; Giờ nhắc</div>' +
+        '<input id="editRem_' + d.id + '" class="input input-money" value="' + d.remaining + '" oninput="updatePreview(\'editRem_' + d.id + '\',\'editPv_' + d.id + '\',\'editErr_' + d.id + '\',\'debt\')">' +
+        '<div id="editPv_' + d.id + '" class="live-preview debt hidden" style="margin-top:4px;"></div>' +
+        '<div id="editErr_' + d.id + '" class="inline-error hidden"></div>' +
+        '<div class="field-row" style="margin-top:8px;"><input type="date" id="editDueDate_' + d.id + '" class="input" value="' + esc(d.dueDate) + '"><input type="time" id="editDueTime_' + d.id + '" class="input" value="' + esc(d.dueTime || "09:00") + '"></div>' +
+        '<div class="field-row" style="margin-top:6px;"><select id="editRec_' + d.id + '" class="select"><option value="once"' + (d.recurrence === "once" ? " selected" : "") + '>Một lần</option><option value="monthly"' + (d.recurrence === "monthly" ? " selected" : "") + '>Hàng tháng</option></select>' +
+        '<select id="editRemind_' + d.id + '" class="select"><option value="0"' + (d.remindBeforeHours === 0 ? " selected" : "") + '>Đúng giờ</option><option value="24"' + (d.remindBeforeHours === 24 ? " selected" : "") + '>Trước 1 ngày</option><option value="72"' + (d.remindBeforeHours === 72 ? " selected" : "") + '>Trước 3 ngày</option></select></div>' +
+        '<div style="display:flex;gap:6px;margin-top:8px;"><button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="confirmEditDebt(\'' + d.id + '\')">Lưu thay đổi</button>' +
+        '<button type="button" class="btn btn-soft btn-sm" onclick="toggleEditDebtBox(null)">Đóng</button></div></div>';
+    }
+
+    var payHistHtml = "";
+    if (d.payments && d.payments.length > 0) {
+      payHistHtml = '<div class="pay-history"><div style="font-weight:700;color:var(--text-muted);">Lịch sử trả nợ (' + d.payments.length + ' lần):</div>' +
+        d.payments.slice(0, 3).map(function (p) {
+          return '<div style="display:flex;justify-content:space-between;gap:8px;"><span class="tabular text-green">-' + fmtVND(p.amount) + '</span><span class="tabular" style="color:var(--text-subtle);">' + formatDateTimeFull(p.paidAt) + '</span></div>';
+        }).join("") + '</div>';
+    }
+
+    return '<div class="item-card ' + (done ? "settled" : "active-debt") + '">' +
+      '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;"><div>' +
+      '<div style="font-size:15px;font-weight:800;">' + esc(d.name) + '</div>' +
+      '<div class="meta-pills">' +
+      (d.monthlyInterestRate > 0 ? '<span class="rate">Lãi ' + d.monthlyInterestRate + '%/tháng</span>' : '') +
+      (d.dueDate ? '<span class="due">Hạn ' + fmtDate(d.dueDate) + ' • ' + esc(d.dueTime || "09:00") + '</span>' : '') +
+      (d.recurrence === "monthly" ? '<span>Hàng tháng</span>' : '') + '</div></div>' +
+      '<button type="button" id="' + bid + '" class="btn btn-soft-red btn-xs" onclick="armedAction(\'' + bid + '\', function(){deleteDebtById(\'' + d.id + '\');}, \'Xóa?\')">✕</button></div>' +
+      (cd ? '<div><span data-countdown-debt-id="' + d.id + '" class="' + cd.cls + '">' + cd.text + '</span></div>' : '') +
+      '<div style="display:flex;justify-content:space-between;align-items:baseline;">' +
+      '<span class="tabular ' + (done ? "text-green" : "text-red") + '" style="font-size:21px;font-weight:900;">' + (done ? "0 đ (Đã trả xong)" : fmtNegVND(d.remaining)) + '</span>' +
+      '<span class="tabular" style="font-size:12px;color:var(--text-subtle);">/ ' + fmtNegVND(d.principal) + '</span></div>' +
+      '<div><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + (done ? "#059669" : "#2563eb") + ';"></div></div>' +
+      '<div style="font-size:11px;color:var(--text-subtle);margin-top:3px;">Đã trả ' + pct + '% (' + fmtVND(paid) + ')</div></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+      (!done ? '<button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="togglePayBox(\'' + d.id + '\')">Trả nợ</button>' : '') +
+      '<button type="button" class="btn btn-soft btn-sm" onclick="toggleEditDebtBox(\'' + d.id + '\')">Chỉnh giờ nhắc</button>' +
+      (!done && d.dueDate ? '<button type="button" class="btn btn-soft-primary btn-sm" onclick="downloadDebtICS(\'' + d.id + '\')">Tải lịch (.ics)</button>' : '') +
+      (!done && d.recurrence === "monthly" && d.dueDate ? '<button type="button" class="btn btn-soft-amber btn-sm" onclick="uiAdvancePeriod(\'' + d.id + '\')">Chuyển kỳ sau</button>' : '') +
+      '</div>' + extra + payHistHtml + '</div>';
+  }
+
+  document.getElementById("activeDebtList").innerHTML = active.length
+    ? active.map(function (d) { return cardHtml(d, false); }).join("")
+    : '<div class="empty" style="grid-column:1/-1;">Chưa có khoản nợ nào đang âm tiền.</div>';
+  document.getElementById("settledDebtWrap").classList.toggle("hidden", !settled.length);
+  document.getElementById("settledDebtList").innerHTML = settled.map(function (d) { return cardHtml(d, true); }).join("");
+  renderSimulator();
+}
+
+function simulatePlan(debts, budget, mode) {
+  var list = debts.map(function (d) { return { name: d.name, bal: d.remaining, r: (d.monthlyInterestRate || 0) / 100 }; });
+  var months = 0, totalInt = 0;
+  while (list.some(function (x) { return x.bal > 0; }) && months < 600) {
+    months++;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].bal > 0 && list[i].r > 0) { var it = list[i].bal * list[i].r; list[i].bal += it; totalInt += it; }
+    }
+    list.sort(function (a, b) {
+      if (a.bal <= 0) return 1; if (b.bal <= 0) return -1;
+      return mode === "avalanche" ? (b.r - a.r || a.bal - b.bal) : (a.bal - b.bal);
+    });
+    var rem = budget;
+    for (var j = 0; j < list.length; j++) {
+      if (list[j].bal <= 0 || rem <= 0) continue;
+      var p = Math.min(list[j].bal, rem); list[j].bal -= p; rem -= p;
+    }
+  }
+  return { months: months, totalInt: Math.round(totalInt), stuck: months >= 600 };
+}
+
+function renderSimulator() {
+  var out = document.getElementById("simOutput");
+  var active = state.debts.filter(function (d) { return d.remaining > 0; });
+  if (!active.length) { out.innerHTML = '<div class="empty">Chưa có nợ đang âm để mô phỏng.</div>'; return; }
+  var r = parseMoneyExpression(document.getElementById("simBudget").value, state.settings);
+  if (!r.ok || r.value <= 0) { out.innerHTML = '<div class="empty">Nhập ngân sách trả nợ hợp lệ.</div>'; return; }
+  var av = simulatePlan(active, r.value, "avalanche"), sb = simulatePlan(active, r.value, "snowball");
+  function box(title, desc, res, cls) {
+    return '<div class="sim-card ' + cls + '"><div style="font-size:13px;font-weight:800;">' + title + '</div>' +
+      '<div style="font-size:11px;color:var(--text-subtle);margin-bottom:4px;">' + desc + '</div>' +
+      (res.stuck ? '<div class="text-red" style="font-size:12px;font-weight:700;">Ngân sách không đủ trả lãi!</div>' :
+        '<div class="tabular" style="font-size:16px;font-weight:900;">' + res.months + ' tháng tất toán</div>' +
+        '<div class="tabular" style="font-size:12px;">Tổng lãi ước tính: <strong>' + fmtVND(res.totalInt) + '</strong></div>') + '</div>';
+  }
+  out.innerHTML = '<div class="sim-grid">' + box("Avalanche (lãi cao trước)", "Tối ưu tiết kiệm tiền lãi", av, "") +
+    box("Snowball (nợ nhỏ trước)", "Xóa nhanh từng khoản nhỏ", sb, "snow") + '</div>';
+}
+
+/* =========================================================================
+ * 11. TAB 4: MÁY TÍNH & QUY ƯỚC
+ * ========================================================================= */
+function runCalc() {
+  var raw = document.getElementById("calcInput").value;
+  var valEl = document.getElementById("calcVal"), metaEl = document.getElementById("calcMeta"), warnEl = document.getElementById("calcWarn");
+  if (!raw.trim()) { valEl.textContent = "0 đ"; valEl.style.color = "var(--primary)"; metaEl.textContent = "Nhập biểu thức để tính tức thì."; warnEl.classList.add("hidden"); lastCalc = null; return; }
+  var r = parseMoneyExpression(raw, state.settings);
+  if (!r.ok) { valEl.textContent = "Chưa hợp lệ"; valEl.style.color = "var(--red)"; metaEl.textContent = r.error + " · " + r.elapsedMs + " ms"; warnEl.classList.add("hidden"); lastCalc = null; return; }
+  lastCalc = { raw: raw, value: r.value };
+  valEl.textContent = r.display; valEl.style.color = "var(--primary)";
+  metaEl.textContent = "Thời gian xử lý: " + r.elapsedMs + " ms";
+  warnEl.textContent = r.warnings.length ? ("⚠ " + r.warnings.join(" · ")) : "";
+  warnEl.classList.toggle("hidden", !r.warnings.length);
+}
+function appendCalc(txt) { document.getElementById("calcInput").value += txt; runCalc(); }
+function copyCalc() {
+  if (!lastCalc) { toast("Chưa có kết quả!", "err"); return; }
+  var ta = document.createElement("textarea"); ta.value = String(lastCalc.value); ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); toast("Đã copy " + fmtVND(lastCalc.value), "ok"); } catch (e) {}
+  ta.remove();
+}
+function sendCalcTo(target) {
+  if (!lastCalc) { toast("Chưa có kết quả!", "err"); return; }
+  if (target === "debt") { switchTab("debt"); document.getElementById("debtAmount").value = String(lastCalc.value); updatePreview("debtAmount", "debtPreview", "debtError", "debt"); }
+  else if (target === "savings") { switchTab("savings"); document.getElementById("savTarget").value = String(lastCalc.value); updatePreview("savTarget", "savTargetPreview", "savTargetError", "teal"); }
+  else { switchTab("cashflow"); setTxType(target); document.getElementById("txAmount").value = String(lastCalc.value); updatePreview("txAmount", "txPreview", "txError", ""); }
+}
+function saveCalcHistory() {
+  if (!lastCalc) return;
+  state.calcHistory.unshift({ raw: lastCalc.raw, value: lastCalc.value, date: todayStr() });
+  state.calcHistory = state.calcHistory.slice(0, 10);
+  saveState(); renderCalcHistory(); toast("Đã lưu phép tính!", "ok");
+}
+function clearCalcHistory() { state.calcHistory = []; saveState(); renderCalcHistory(); }
+function renderCalcHistory() {
+  var el = document.getElementById("calcHistoryList");
+  if (!state.calcHistory.length) { el.innerHTML = '<div class="empty">Chưa có lịch sử.</div>'; return; }
+  el.innerHTML = state.calcHistory.map(function (h, i) {
+    return '<div class="tx-row" style="cursor:pointer;" onclick="document.getElementById(\'calcInput\').value=state.calcHistory[' + i + '].raw;runCalc();">' +
+      '<div class="tx-left"><div class="tx-cat">' + esc(h.raw) + '</div></div>' +
+      '<div class="tx-amt tabular text-primary">= ' + fmtVND(h.value) + '</div></div>';
+  }).join("");
+}
+function saveSettings() {
+  state.settings.litValue = Number(document.getElementById("cfgLit").value) || 100000;
+  state.settings.xiValue = Number(document.getElementById("cfgXi").value) || 100000;
+  state.settings.soundEnabled = document.getElementById("cfgSound").checked;
+  saveState(); runCalc(); renderReminderBanner(); toast("Đã lưu cài đặt!", "ok");
+}
+
+/* =========================================================================
+ * 12. TAB 5: SAO LƯU, PWA FILES, DỮ LIỆU MẪU & 33 BÀI KIỂM THỬ
+ * ========================================================================= */
+function downloadBlob(content, filename, mime) {
+  var blob = new Blob([content], { type: mime });
+  var u = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = u; a.download = filename; a.click(); URL.revokeObjectURL(u);
+}
+
+function downloadManifestJSON() {
+  var manifest = {
+    name: "Sổ Tiền & Nợ",
+    short_name: "Sổ Tiền & Nợ",
+    description: "Quản lý thu chi, tiết kiệm và nhắc nợ offline 100%",
+    start_url: "./index.html",
+    display: "standalone",
+    background_color: "#f4f6f9",
+    theme_color: "#2563eb",
+    icons: [{
+      src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='280' font-weight='bold'%3E%E2%82%AB%3C/text%3E%3C/svg%3E",
+      sizes: "512x512", type: "image/svg+xml", purpose: "any maskable"
+    }]
+  };
+  downloadBlob(JSON.stringify(manifest, null, 2), "manifest.json", "application/json");
+  toast("Đã tải manifest.json!", "ok");
+}
+
+function downloadServiceWorkerJS() {
+  var swCode = [
+    'const CACHE_NAME = "so-tien-no-v4";',
+    'const ASSETS = ["./", "./index.html", "./manifest.json"];',
+    'self.addEventListener("install", e => {',
+    '  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));',
+    '});',
+    'self.addEventListener("activate", e => {',
+    '  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim()));',
+    '});',
+    'self.addEventListener("fetch", e => {',
+    '  e.respondWith(caches.match(e.request).then(res => res || fetch(e.request)));',
+    '});'
+  ].join("\n");
+  downloadBlob(swCode, "sw.js", "application/javascript");
+  toast("Đã tải sw.js!", "ok");
+}
+
+function exportJSON() {
+  downloadBlob(JSON.stringify(state, null, 2), "so_tien_no_" + todayStr() + ".json", "application/json");
+  toast("Đã xuất file JSON!", "ok");
+}
+function importJSON(e) {
+  var f = e.target.files[0]; if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function (ev) {
+    try {
+      var p = JSON.parse(ev.target.result);
+      if (!Array.isArray(p.transactions) || !Array.isArray(p.debts)) throw new Error("Sai cấu trúc");
+      applyParsedState(p); saveState(); syncSettingsUI(); renderAll();
+      toast("Khôi phục dữ liệu thành công!", "ok");
+    } catch (err) { toast("File JSON không hợp lệ!", "err"); }
+    e.target.value = "";
+  };
+  reader.readAsText(f);
+}
+function exportCSV() {
+  if (!state.transactions.length) { toast("Chưa có giao dịch!", "err"); return; }
+  var map = { expense: "Chi tiêu", income: "Thu nhập", debt_repay: "Trả nợ gốc", savings_deposit: "Nạp tiết kiệm", savings_withdraw: "Rút tiết kiệm" };
+  var rows = ["Ngày giao dịch,Thời gian nhập,Loại,Danh mục,Số tiền,Mô tả"];
+  state.transactions.forEach(function (t) {
+    rows.push([
+      t.txDate, '"' + formatDateTimeFull(t.createdAt) + '"', map[t.type] || t.type,
+      '"' + String(t.category || "").replace(/"/g, '""') + '"', t.amount,
+      '"' + String(t.note || "").replace(/"/g, '""') + '"'
+    ].join(","));
+  });
+  downloadBlob("\uFEFF" + rows.join("\n"), "so_tien_no_" + todayStr() + ".csv", "text/csv;charset=utf-8;");
+  toast("Đã xuất file CSV (UTF-8)!", "ok");
+}
+
+function loadSampleData() {
+  var now = new Date(), t = todayStr(), tomStr = offsetDateStr(1);
+  var soonDate = new Date(now.getTime() + 2 * 3600 * 1000);
+  var soonYmd = soonDate.getFullYear() + "-" + pad2(soonDate.getMonth() + 1) + "-" + pad2(soonDate.getDate());
+  var soonHm = pad2(soonDate.getHours()) + ":" + pad2(soonDate.getMinutes());
+  var d1 = genId(), d2 = genId(), s1 = genId(), s2 = genId();
+
+  state.initialCapital = 10000000;
+  state.transactions = [
+    { id: genId(), type: "expense", amount: 100000, category: "Ăn uống", note: "Dự chi ngày mai", txDate: tomStr, createdAt: now.toISOString(), debtId: "", savingsId: "" },
+    { id: genId(), type: "income", amount: 15000000, category: "Lương", note: "Lương tháng", txDate: t, createdAt: now.toISOString(), debtId: "", savingsId: "" },
+    { id: genId(), type: "expense", amount: 75000, category: "Ăn uống", note: "Ăn sáng + cafe", txDate: t, createdAt: now.toISOString(), debtId: "", savingsId: "" }
+  ];
+  state.debts = [
+    { id: d1, name: "Thẻ tín dụng", principal: 10000000, remaining: 10000000, monthlyInterestRate: 2.5, dueDate: soonYmd, dueTime: soonHm, recurrence: "monthly", remindBeforeHours: 24, note: "Sắp đến hạn", createdAt: now.toISOString(), payments: [] },
+    { id: d2, name: "Nợ anh Nam", principal: 5000000, remaining: 4000000, monthlyInterestRate: 0, dueDate: tomStr, dueTime: "18:00", recurrence: "once", remindBeforeHours: 24, note: "", createdAt: now.toISOString(), payments: [{ id: genId(), txId: "sample", amount: 1000000, paidAt: now.toISOString() }] }
+  ];
+  state.savings = [
+    { id: s1, name: "Mua xe máy", target: 20000000, saved: 5000000, targetDate: offsetDateStr(180), note: "Tích góp hàng tháng", createdAt: now.toISOString(), history: [{ id: genId(), txId: "", kind: "deposit", amount: 5000000, at: now.toISOString(), note: "Số dư ban đầu" }] },
+    { id: s2, name: "Quỹ dự phòng", target: 10000000, saved: 2500000, targetDate: offsetDateStr(90), note: "", createdAt: now.toISOString(), history: [{ id: genId(), txId: "", kind: "deposit", amount: 2500000, at: now.toISOString(), note: "Số dư ban đầu" }] }
+  ];
+  saveState(); renderAll();
+  toast("Đã nạp dữ liệu mẫu (Tiết kiệm + Nợ nhắc hạn + Dự chi)!", "ok");
+}
+
+function resetAllData() {
+  state.initialCapital = 0; state.transactions = []; state.debts = []; state.savings = []; state.calcHistory = [];
+  saveState(); renderAll(); toast("Đã xóa toàn bộ dữ liệu.");
+}
+
+function runSelfTest() {
+  var cfg = { litValue: 100000, xiValue: 100000 };
+  var parserCases = [
+    ["32tr", true, 32000000], ["32 tr", true, 32000000], ["32tr5", true, 32500000],
+    ["10tr", true, 10000000], ["-10tr", true, -10000000], ["10.000.000", true, 10000000],
+    ["10,5tr", true, 10500000], ["1củ5", true, 1500000], ["1tỏi2", true, 1200000000],
+    ["2k5", true, 2500], ["10tr rưỡi", true, 10500000], ["nửa củ", true, 500000],
+    ["nửa lít", true, 50000], ["ba mươi hai triệu", true, 32000000], ["mười triệu", true, 10000000],
+    ["200k / 3", true, 66667], ["100k + 10%", true, 110000], ["32tr+++", false, 0]
+  ];
+  var tStart = nowMs(), pass = 0, rows = [];
+  parserCases.forEach(function (c) {
+    var r = parseMoneyExpression(c[0], cfg);
+    var ok = c[1] ? (r.ok && r.value === c[2]) : !r.ok;
+    if (ok) pass++;
+    rows.push('<tr><td><code>' + esc(c[0]) + '</code></td><td class="tabular">' + (c[1] ? fmtVND(c[2]) : "Báo lỗi") + '</td><td class="tabular">' + (r.ok ? fmtVND(r.value) : "Lỗi") + '</td><td class="tabular">' + r.elapsedMs + '</td><td class="' + (ok ? "pass" : "fail") + '">' + (ok ? "PASS" : "FAIL") + '</td></tr>');
+  });
+
+  function pushTest(label, exp, act, ok, t0) {
+    if (ok) pass++;
+    rows.push('<tr><td>' + esc(label) + '</td><td>' + esc(exp) + '</td><td>' + esc(act) + '</td><td class="tabular">' + (nowMs() - t0).toFixed(2) + '</td><td class="' + (ok ? "pass" : "fail") + '">' + (ok ? "PASS" : "FAIL") + '</td></tr>');
+  }
+
+  var t0, tmp, r1, tot, cmd;
+  // 6 test luồng nợ
+  t0 = nowMs(); tmp = { initialCapital: 20000000, settings: cfg, transactions: [], debts: [], savings: [] };
+  r1 = addDebtRecord(tmp, { name: "", rawAmount: "10tr" }); tot = computeTotals(tmp);
+  pushTest('Thêm nợ "10tr" trống tên', "10.000.000 đ", fmtVND(tot.totalDebt), r1.ok && tot.totalDebt === 10000000, t0);
+
+  t0 = nowMs(); tmp = { initialCapital: 0, settings: cfg, transactions: [], debts: [], savings: [] };
+  r1 = addDebtRecord(tmp, { name: "Nợ âm", rawAmount: "-10tr" }); tot = computeTotals(tmp);
+  pushTest('Thêm nợ "-10tr" chuẩn hóa dương', "10.000.000 đ", fmtVND(tot.totalDebt), r1.ok && tot.totalDebt === 10000000, t0);
+
+  t0 = nowMs(); tmp = { initialCapital: 20000000, settings: cfg, transactions: [], debts: [], savings: [] };
+  r1 = addDebtRecord(tmp, { name: "Thẻ", rawAmount: "10tr" }); repayDebt(tmp, r1.debt.id, "2tr5", ""); tot = computeTotals(tmp);
+  pushTest('Trả nợ "2tr5" không trùng chi', "Dư 7,5tr · Chi 0 đ", fmtVND(r1.debt.remaining) + " · " + fmtVND(tot.totalExpense), r1.debt.remaining === 7500000 && tot.totalExpense === 0, t0);
+
+  t0 = nowMs(); cmd = parseQuickCommand("nợ 10tr tiền thẻ", tmp);
+  pushTest('Ghi nhanh "nợ 10tr tiền thẻ"', "debt_new", cmd.kind, cmd.kind === "debt_new", t0);
+
+  t0 = nowMs(); var nowTs = new Date(2026, 11, 22, 10, 0, 0).getTime();
+  var cdOver = computeCountdown({ dueDate: "2026-12-22", dueTime: "09:00", remindBeforeHours: 24 }, nowTs);
+  pushTest("Đồng hồ trạng thái QUÁ HẠN", "overdue", cdOver ? cdOver.status : "null", Boolean(cdOver && cdOver.status === "overdue"), t0);
+
+  t0 = nowMs();
+  var cdSoon = computeCountdown({ dueDate: "2026-12-23", dueTime: "09:00", remindBeforeHours: 24 }, nowTs);
+  pushTest("Đồng hồ trạng thái SẮP ĐẾN HẠN", "soon", cdSoon ? cdSoon.status : "null", Boolean(cdSoon && cdSoon.status === "soon"), t0);
+
+  // 2 test dấu thời gian & lưu trữ
+  t0 = nowMs(); var normTx = normalizeTx({ type: "expense", amount: 100000, txDate: "2026-12-23", createdAt: "2026-12-22T08:00:00.000Z" });
+  pushTest("Timestamp txDate khác createdAt", "2026-12-23", normTx.txDate, normTx.txDate === "2026-12-23" && normTx.createdAt.indexOf("2026-12-22") === 0, t0);
+
+  t0 = nowMs(); var probeOk = safeSetItem("__st_self_test__", "ok") || memoryStore["__st_self_test__"] === "ok";
+  pushTest("Lưu thời gian thực / RAM fallback", "true", String(probeOk), probeOk, t0);
+
+  // 7 test mới: Ghi nhanh TRẢ NỢ, Ghi nhanh TIẾT KIỆM, khớp tên, Tài sản ròng
+  t0 = nowMs(); tmp = { initialCapital: 20000000, settings: cfg, transactions: [], debts: [], savings: [] };
+  addDebtRecord(tmp, { name: "Thẻ tín dụng", rawAmount: "10tr" });
+  cmd = parseQuickCommand("trả nợ 2tr", tmp);
+  pushTest('Ưu tiên "trả nợ 2tr" không nhầm tạo nợ', "debt_repay", cmd.kind, cmd.kind === "debt_repay", t0);
+
+  t0 = nowMs();
+  var qRepay = executeQuickCommand(tmp, "trả nợ thẻ tín dụng 2tr", "", todayStr());
+  tot = computeTotals(tmp);
+  pushTest('Ghi nhanh "trả nợ thẻ tín dụng 2tr"', "Dư nợ 8tr", fmtVND(tot.totalDebt), qRepay.ok && tot.totalDebt === 8000000 && tot.cashBalance === 18000000, t0);
+
+  t0 = nowMs();
+  addSavingsGoal(tmp, { name: "Mua xe", rawTarget: "20tr", rawInitial: "0" });
+  cmd = parseQuickCommand("tiết kiệm mua xe 2tr", tmp);
+  pushTest('Khớp tên mục tiêu "tiết kiệm mua xe 2tr"', "Mua xe", cmd.matchedGoal ? cmd.matchedGoal.name : "null", cmd.kind === "savings_deposit" && cmd.matchedGoal && cmd.matchedGoal.name === "Mua xe", t0);
+
+  t0 = nowMs();
+  var qSav = executeQuickCommand(tmp, "tiết kiệm mua xe 2tr", "", todayStr());
+  tot = computeTotals(tmp);
+  pushTest('Cộng quỹ tiết kiệm & trừ dần còn thiếu', "Đã nạp 2tr · Thiếu 18tr", fmtVND(tot.totalSavings) + " · " + fmtVND(tot.totalSavingsRemain), qSav.ok && tot.totalSavings === 2000000 && tot.totalSavingsRemain === 18000000, t0);
+
+  t0 = nowMs();
+  var qTk = executeQuickCommand(tmp, "tk 500k", "", todayStr());
+  tot = computeTotals(tmp);
+  pushTest('Tiền tố "tk 500k" cộng vào tiết kiệm', "2.500.000 đ", fmtVND(tot.totalSavings), qTk.ok && tot.totalSavings === 2500000, t0);
+
+  t0 = nowMs();
+  // Kiểm tra Tài sản ròng = Khả dụng (15.5tr) + Tiết kiệm (2.5tr) - Tổng nợ (8tr) = 10tr
+  pushTest("Công thức Tài sản ròng không tính trùng", "10.000.000 đ", fmtVND(tot.netWorth), tot.cashBalance === 15500000 && tot.netWorth === 10000000, t0);
+
+  t0 = nowMs();
+  var wRes = withdrawSavings(tmp, tmp.savings[0].id, "500k", todayStr());
+  tot = computeTotals(tmp);
+  pushTest("Rút tiết kiệm 500k hoàn về khả dụng", "Khả dụng 16tr · TK 2tr", fmtVND(tot.cashBalance) + " · " + fmtVND(tot.totalSavings), wRes.ok && tot.cashBalance === 16000000 && tot.totalSavings === 2000000, t0);
+
+  var totalTests = parserCases.length + 15;
+  document.getElementById("selfTestSummary").innerHTML =
+    '<span class="' + (pass === totalTests ? "pass" : "fail") + '">Kết quả: ' + pass + '/' + totalTests + ' PASS · Tổng thời gian: ' + (nowMs() - tStart).toFixed(2) + ' ms</span>';
+  document.getElementById("selfTestBody").innerHTML = rows.join("");
+  document.getElementById("selfTestWrap").classList.remove("hidden");
+}
+
+/* =========================================================================
+ * 13. KHỞI TẠO ỨNG DỤNG
+ * ========================================================================= */
+function syncSettingsUI() {
+  document.getElementById("cfgLit").value = String(state.settings.litValue);
+  document.getElementById("cfgXi").value = String(state.settings.xiValue);
+  document.getElementById("cfgSound").checked = Boolean(state.settings.soundEnabled);
+}
+
+function renderAll() {
+  renderDashboard();
+  renderCashflow();
+  renderSavings();
+  renderDebts();
+  renderCalcHistory();
+}
+
+window.addEventListener("DOMContentLoaded", function () {
+  loadState();
+  syncSettingsUI();
+  document.getElementById("txCategory").innerHTML = CATEGORIES.map(function (c) {
+    return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
+  }).join("");
+  var today = todayStr();
+  document.getElementById("txDate").value = today;
+  document.getElementById("quickDate").value = today;
+  document.getElementById("statMonth").value = monthStr();
+
+  document.getElementById("capitalInput").addEventListener("input", function () { updatePreview("capitalInput", "capitalPreview", "capitalError", ""); });
+  document.getElementById("quickInput").addEventListener("input", updateQuickPreview);
+  document.getElementById("txAmount").addEventListener("input", function () { updatePreview("txAmount", "txPreview", "txError", ""); });
+  document.getElementById("debtAmount").addEventListener("input", function () { updatePreview("debtAmount", "debtPreview", "debtError", "debt"); });
+  document.getElementById("savTarget").addEventListener("input", function () { updatePreview("savTarget", "savTargetPreview", "savTargetError", "teal"); });
+  document.getElementById("savInitial").addEventListener("input", function () { updatePreview("savInitial", "savInitialPreview", "", ""); });
+  document.getElementById("simBudget").addEventListener("input", function () { updatePreview("simBudget", "simPreview", "", ""); renderSimulator(); });
+  document.getElementById("calcInput").addEventListener("input", runCalc);
+
+  setTxType("expense");
+  renderAll();
+  tickClock();
+  setInterval(tickClock, 1000);
+});
+</script>
+</body>
+</html>
