@@ -251,6 +251,8 @@
   .cd-normal { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
   .cd-soon { background: var(--amber-soft); color: var(--amber-dark); border-color: var(--amber-border); }
   .cd-overdue { background: var(--red); color: #ffffff; border-color: var(--red-dark); }
+  .cd-sav { background: var(--teal-soft); color: var(--teal-dark); border-color: var(--teal-border); }
+  .reminder-item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; flex: 1; }
 
   /* Tabs: Top Bar on Desktop, Fixed Bottom Nav on Mobile */
   .tabs-bar {
@@ -605,6 +607,42 @@
   }
   .toast.ok { background: var(--green); }
   .toast.err { background: var(--red); }
+
+  /* Spike Spending Alert Banner & Tag */
+  .spike-banner {
+    background: var(--amber-soft);
+    border: 1.5px solid var(--amber-border);
+    border-radius: var(--radius);
+    padding: 12px 13px;
+    display: flex; flex-direction: column; gap: 8px;
+    box-shadow: var(--shadow-sm);
+  }
+  .spike-banner.high {
+    background: var(--red-soft);
+    border-color: var(--red-border);
+  }
+  .spike-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .spike-title { font-size: 13.5px; font-weight: 800; color: var(--amber-dark); }
+  .spike-banner.high .spike-title { color: var(--red-dark); }
+  .spike-body {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 12.5px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .spike-reasons {
+    margin: 2px 0 0 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .tag-spike { background: var(--amber-soft); color: var(--amber-dark); border: 1px solid var(--amber-border); }
+  .toast.warn { background: var(--amber); }
+
 </style>
 <link rel="icon" type="image/png" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -695,6 +733,9 @@
 
     <!-- BANNER NHẮC NỢ NỔI -->
     <section id="debtReminderBanner" class="reminder-banner hidden" aria-live="polite"></section>
+
+    <!-- BANNER CẢNH BÁO CHI TIÊU ĐỘT BIẾN -->
+    <section id="spikeAlertBanner" class="spike-banner hidden" role="alert" aria-live="assertive"></section>
 
     <!-- 5 TABS (TOP BAR TRÊN PC / BOTTOM NAV BAR TRÊN ĐIỆN THOẠI) -->
     <nav class="tabs-bar" role="tablist" aria-label="Điều hướng chính">
@@ -847,6 +888,7 @@
             <option value="debt_repay">Trả nợ gốc</option>
             <option value="savings_deposit">Nạp tiết kiệm</option>
             <option value="savings_withdraw">Rút tiết kiệm</option>
+            <option value="spike">⚠ Chi tiêu đột biến</option>
           </select>
           <input type="date" id="txFilterDate" class="input hidden" onchange="renderTxList()">
           <input type="text" id="txSearch" class="input" placeholder="Tìm mô tả, danh mục..." oninput="renderTxList()">
@@ -892,6 +934,46 @@
                 <label for="savDate">Ngày mục tiêu</label>
                 <input type="date" id="savDate" class="input">
               </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="savRemindDate">Ngày nhắc nạp quỹ</label>
+                <input type="date" id="savRemindDate" class="input">
+              </div>
+              <div class="field">
+                <label for="savRemindTime">Giờ nhắc nạp</label>
+                <input type="time" id="savRemindTime" class="input" value="20:00">
+              </div>
+            </div>
+            <div class="chip-scroll" style="margin-top:-4px; margin-bottom:11px;">
+              <button type="button" class="chip" onclick="setQuickSavRemindDate(0)">Hôm nay</button>
+              <button type="button" class="chip" onclick="setQuickSavRemindDate(1)">+1 ngày</button>
+              <button type="button" class="chip" onclick="setQuickSavRemindDate(7)">+7 ngày</button>
+              <button type="button" class="chip" onclick="setQuickSavRemindDate(30)">+30 ngày</button>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="savRecurrence">Chu kỳ nhắc nạp</label>
+                <select id="savRecurrence" class="select">
+                  <option value="none">Một lần</option>
+                  <option value="daily">Hàng ngày</option>
+                  <option value="weekly">Hàng tuần</option>
+                  <option value="monthly">Hàng tháng</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="savRemindBefore">Nhắc trước</label>
+                <select id="savRemindBefore" class="select">
+                  <option value="0">Đúng giờ (0h)</option>
+                  <option value="2">Trước 2 giờ</option>
+                  <option value="24">Trước 1 ngày (24h)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="savPlanned">Số tiền dự kiến nạp mỗi kỳ (tùy chọn)</label>
+              <input type="text" id="savPlanned" class="input" placeholder="VD: 50k, 500k, 1tr" autocomplete="off">
+              <div id="savPlannedPreview" class="live-preview hidden"></div>
             </div>
             <div class="field">
               <label for="savNote">Ghi chú</label>
@@ -945,6 +1027,7 @@
                 <label for="debtRecurrence">Chu kỳ</label>
                 <select id="debtRecurrence" class="select">
                   <option value="once">Một lần</option>
+                  <option value="weekly">Hàng tuần</option>
                   <option value="monthly">Hàng tháng</option>
                 </select>
               </div>
@@ -1128,6 +1211,61 @@
         </div>
       </div>
 
+      <div class="card" id="spikeConfigCard" style="border-color: var(--amber-border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+          <div class="card-title" style="margin:0;"><span class="bar amber"></span>Cảnh báo chi tiêu đột biến</div>
+          <span id="spikeStatusPill" class="pill-badge"><span class="pill-dot"></span>Đang bật</span>
+        </div>
+        <div class="card-desc">Tự động cảnh báo khi phát sinh khoản chi lớn bất thường (vượt ngưỡng cố định, gấp nhiều lần <strong>trung vị lịch sử</strong>, vượt hạn mức ngày hoặc chiếm tỷ trọng lớn số dư).</div>
+
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; cursor:pointer; margin-bottom:12px;">
+          <input type="checkbox" id="cfgSpikeEnabled" onchange="saveSpikeSettings()" style="width:18px; height:18px;">
+          Bật thông báo chi tiêu đột biến
+        </label>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="cfgSpikeFixed">Ngưỡng 1 khoản chi (0 = tắt)</label>
+            <input type="text" id="cfgSpikeFixed" class="input input-money" placeholder="VD: 500k, 1tr" autocomplete="off">
+            <div id="cfgSpikeFixedPv" class="live-preview hidden"></div>
+          </div>
+          <div class="field">
+            <label for="cfgSpikeDaily">Hạn mức tổng chi/ngày (0 = tắt)</label>
+            <input type="text" id="cfgSpikeDaily" class="input input-money" placeholder="VD: 1tr, 500k" autocomplete="off">
+            <div id="cfgSpikeDailyPv" class="live-preview hidden"></div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="cfgSpikeMult">Đột biến theo trung vị lịch sử</label>
+            <select id="cfgSpikeMult" class="select">
+              <option value="2">Gấp ≥ 2× mức thường ngày</option>
+              <option value="2.5">Gấp ≥ 2,5× mức thường ngày (mặc định)</option>
+              <option value="3">Gấp ≥ 3× mức thường ngày</option>
+              <option value="4">Gấp ≥ 4× mức thường ngày</option>
+              <option value="0">Tắt kiểm tra lịch sử</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfgSpikeBalPct">Tỷ trọng / Số dư khả dụng</label>
+            <select id="cfgSpikeBalPct" class="select">
+              <option value="20">Chiếm ≥ 20% số dư</option>
+              <option value="30">Chiếm ≥ 30% số dư (mặc định)</option>
+              <option value="50">Chiếm ≥ 50% số dư</option>
+              <option value="0">Tắt kiểm tra tỷ trọng số dư</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="cfgSpikeError" class="inline-error hidden" style="margin-bottom:8px;"></div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveSpikeSettings()">Lưu ngưỡng cảnh báo</button>
+          <button type="button" class="btn btn-soft-amber btn-sm" onclick="testSpikeAlertUI()">Thử cảnh báo</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="requestNotifPermission()">Bật thông báo trình duyệt</button>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-title"><span class="bar green"></span>Sao lưu &amp; Xuất dữ liệu</div>
         <div class="card-desc">Dữ liệu nằm cục bộ trên trình duyệt máy bạn. Hãy định kỳ xuất JSON để phòng khi đổi máy hoặc xóa trình duyệt.</div>
@@ -1284,12 +1422,22 @@ var CATEGORIES = [
 
 var state = {
   initialCapital: 0,
-  settings: { litValue: 100000, xiValue: 100000, soundEnabled: true },
+  settings: {
+    litValue: 100000,
+    xiValue: 100000,
+    soundEnabled: true,
+    spikeAlertEnabled: true,
+    spikeFixedLimit: 500000,
+    spikeDailyLimit: 1000000,
+    spikeMultiplier: 2.5,
+    spikeBalancePct: 30
+  },
   transactions: [],
   debts: [],
   savings: [],
   calcHistory: []
 };
+var activeSpikeAlert = null;
 
 var currentTxType = "expense";
 var armedButtons = {};
@@ -1578,7 +1726,8 @@ function normalizeTx(t) {
     txDate: txDate,
     createdAt: createdAt,
     debtId: t && t.debtId ? String(t.debtId) : "",
-    savingsId: t && t.savingsId ? String(t.savingsId) : ""
+    savingsId: t && t.savingsId ? String(t.savingsId) : "",
+    spikeReasons: Array.isArray(t && t.spikeReasons) ? t.spikeReasons.map(String) : []
   };
 }
 
@@ -1602,7 +1751,7 @@ function normalizeDebt(d, idx) {
     monthlyInterestRate: Math.max(0, Number(d && (d.monthlyInterestRate != null ? d.monthlyInterestRate : d.interestRate)) || 0),
     dueDate: (d && d.dueDate) ? String(d.dueDate) : "",
     dueTime: (d && d.dueTime) ? String(d.dueTime) : "09:00",
-    recurrence: (d && d.recurrence === "monthly") ? "monthly" : "once",
+    recurrence: (d && (d.recurrence === "monthly" || d.recurrence === "weekly")) ? d.recurrence : "once",
     remindBeforeHours: (d && d.remindBeforeHours != null && !isNaN(Number(d.remindBeforeHours))) ? Number(d.remindBeforeHours) : 24,
     note: (d && d.note) ? String(d.note) : "",
     createdAt: (d && d.createdAt) ? String(d.createdAt) : new Date().toISOString(),
@@ -1622,11 +1771,18 @@ function normalizeSavings(g, idx) {
       note: h.note || ""
     };
   }) : [];
+  var validSavRec = ["none", "daily", "weekly", "monthly"];
+  var savRec = (g && validSavRec.indexOf(g.recurrence) !== -1) ? g.recurrence : "none";
   return {
     id: (g && g.id) ? String(g.id) : genId(),
     name: (g && g.name && String(g.name).trim()) ? String(g.name).trim() : "Mục tiêu tiết kiệm #" + ((idx || 0) + 1),
     target: target, saved: saved,
     targetDate: (g && g.targetDate) ? String(g.targetDate) : "",
+    remindDate: (g && g.remindDate) ? String(g.remindDate) : "",
+    remindTime: (g && g.remindTime) ? String(g.remindTime) : "20:00",
+    recurrence: savRec,
+    remindBeforeHours: (g && g.remindBeforeHours != null && !isNaN(Number(g.remindBeforeHours))) ? Math.max(0, Number(g.remindBeforeHours)) : 0,
+    plannedAmount: Math.max(0, Math.round(Number(g && g.plannedAmount) || 0)),
     note: (g && g.note) ? String(g.note) : "",
     createdAt: (g && g.createdAt) ? String(g.createdAt) : new Date().toISOString(),
     history: history
@@ -1663,6 +1819,38 @@ function computeCountdown(d, nowTimestamp) {
     return { status: "soon", diffSec: diffSec, inRemindWindow: diffSec <= remindSec || diffSec <= 48 * 3600, cls: "countdown-pill cd-soon tabular", text: "SẮP ĐẾN HẠN • Còn " + (days > 0 ? days + " ngày " : "") + hms };
   }
   return { status: "normal", diffSec: diffSec, inRemindWindow: false, cls: "countdown-pill cd-normal tabular", text: "Còn " + days + " ngày " + hms };
+}
+
+function getSavingsRemindTimestamp(g) {
+  if (!g || !g.remindDate) return null;
+  var p = String(g.remindDate).split("-");
+  if (p.length !== 3) return null;
+  var tp = String(g.remindTime || "20:00").split(":");
+  var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), Number(tp[0]) || 20, Number(tp[1]) || 0, 0, 0);
+  return isNaN(dt.getTime()) ? null : dt.getTime();
+}
+
+function computeSavingsCountdown(g, nowTimestamp) {
+  var dueTs = getSavingsRemindTimestamp(g);
+  if (dueTs === null) return null;
+  var now = nowTimestamp != null ? nowTimestamp : Date.now();
+  var diffSec = Math.floor((dueTs - now) / 1000);
+  var absSec = Math.abs(diffSec);
+  var days = Math.floor(absSec / 86400);
+  var hrs = Math.floor((absSec % 86400) / 3600);
+  var mins = Math.floor((absSec % 3600) / 60);
+  var secs = absSec % 60;
+  var hms = pad2(hrs) + ":" + pad2(mins) + ":" + pad2(secs);
+  var remindSec = (Number(g.remindBeforeHours) || 0) * 3600;
+  var soonThreshold = Math.max(24 * 3600, remindSec);
+
+  if (diffSec <= 0) {
+    return { status: "overdue", diffSec: diffSec, inRemindWindow: true, cls: "countdown-pill cd-overdue tabular", text: "ĐẾN GIỜ NẠP QUỸ • Quá " + (days > 0 ? days + " ngày " : "") + hms };
+  }
+  if (diffSec <= soonThreshold) {
+    return { status: "soon", diffSec: diffSec, inRemindWindow: diffSec <= remindSec || diffSec <= 24 * 3600, cls: "countdown-pill cd-soon tabular", text: "SẮP NẠP QUỸ • Còn " + (days > 0 ? days + " ngày " : "") + hms };
+  }
+  return { status: "normal", diffSec: diffSec, inRemindWindow: false, cls: "countdown-pill cd-sav tabular", text: "Nạp sau " + days + " ngày " + hms };
 }
 
 function computeTotals(st) {
@@ -1711,7 +1899,12 @@ function applyParsedState(p) {
     settings: {
       litValue: Number(p.settings && p.settings.litValue) || 100000,
       xiValue: Number(p.settings && p.settings.xiValue) || 100000,
-      soundEnabled: p.settings && typeof p.settings.soundEnabled === "boolean" ? p.settings.soundEnabled : true
+      soundEnabled: p.settings && typeof p.settings.soundEnabled === "boolean" ? p.settings.soundEnabled : true,
+      spikeAlertEnabled: p.settings && typeof p.settings.spikeAlertEnabled === "boolean" ? p.settings.spikeAlertEnabled : true,
+      spikeFixedLimit: (p.settings && p.settings.spikeFixedLimit != null && isFinite(Number(p.settings.spikeFixedLimit))) ? Math.max(0, Math.round(Number(p.settings.spikeFixedLimit))) : 500000,
+      spikeDailyLimit: (p.settings && p.settings.spikeDailyLimit != null && isFinite(Number(p.settings.spikeDailyLimit))) ? Math.max(0, Math.round(Number(p.settings.spikeDailyLimit))) : 1000000,
+      spikeMultiplier: (p.settings && p.settings.spikeMultiplier != null && isFinite(Number(p.settings.spikeMultiplier))) ? Math.max(0, Number(p.settings.spikeMultiplier)) : 2.5,
+      spikeBalancePct: (p.settings && p.settings.spikeBalancePct != null && isFinite(Number(p.settings.spikeBalancePct))) ? Math.max(0, Number(p.settings.spikeBalancePct)) : 30
     },
     transactions: Array.isArray(p.transactions) ? p.transactions.map(normalizeTx) : [],
     debts: Array.isArray(p.debts) ? p.debts.map(normalizeDebt) : [],
@@ -1767,18 +1960,263 @@ function playBeep() {
     osc.start(); osc.stop(ctx.currentTime + 0.36);
   } catch (e) {}
 }
+
+function playSpikeBeep() {
+  try {
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    var ctx = new AudioCtx();
+    [740, 554].forEach(function (freq, idx) {
+      var osc = ctx.createOscillator(), gain = ctx.createGain();
+      var startT = ctx.currentTime + idx * 0.16;
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, startT);
+      gain.gain.setValueAtTime(0.09, startT);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startT + 0.15);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(startT); osc.stop(startT + 0.16);
+    });
+  } catch (e) {}
+}
+
+/* =========================================================================
+ * 4B. BỘ PHÁT HIỆN CHI TIÊU ĐỘT BIẾN (NGƯỠNG CỐ ĐỊNH + TRUNG VỊ + NGÀY + SỐ DƯ)
+ * ========================================================================= */
+function calcMedian(nums) {
+  if (!nums || !nums.length) return 0;
+  var arr = nums.slice().sort(function (a, b) { return a - b; });
+  var mid = Math.floor(arr.length / 2);
+  return arr.length % 2 === 1 ? arr[mid] : (arr[mid - 1] + arr[mid]) / 2;
+}
+
+function evaluateSpendingSpike(targetState, tx, prevCashBalance) {
+  var cfg = (targetState && targetState.settings) || state.settings;
+  if (!cfg || !cfg.spikeAlertEnabled || !tx || tx.type !== "expense" || tx.amount <= 0) {
+    return { triggered: false, reasons: [], severity: "none" };
+  }
+  var reasons = [];
+  var amt = Math.round(Math.abs(Number(tx.amount) || 0));
+
+  // 1. Ngưỡng cố định cho 1 khoản chi đơn lẻ
+  if (cfg.spikeFixedLimit > 0 && amt >= cfg.spikeFixedLimit) {
+    reasons.push("Vượt ngưỡng đơn lẻ (" + fmtVND(cfg.spikeFixedLimit) + ")");
+  }
+
+  // 2. Đột biến so với trung vị (Median) của tối đa 60 khoản chi gần nhất (cần >= 5 mẫu để tránh báo giả)
+  var allTxs = Array.isArray(targetState.transactions) ? targetState.transactions : [];
+  var priorExpAmts = [];
+  var priorDayMap = {};
+  var sameDayTotal = 0;
+
+  for (var i = 0; i < allTxs.length; i++) {
+    var it = allTxs[i];
+    if (!it || it.type !== "expense" || it.amount <= 0) continue;
+    if (it.txDate === tx.txDate) sameDayTotal += it.amount;
+    if (it.id === tx.id) continue;
+    if (priorExpAmts.length < 60) priorExpAmts.push(it.amount);
+    if (it.txDate && it.txDate !== tx.txDate) {
+      priorDayMap[it.txDate] = (priorDayMap[it.txDate] || 0) + it.amount;
+    }
+  }
+  // Nếu tx chưa nằm trong allTxs thì cộng thêm
+  if (!allTxs.some(function (x) { return x && x.id === tx.id; })) {
+    sameDayTotal += amt;
+  }
+
+  if (cfg.spikeMultiplier > 0 && priorExpAmts.length >= 5) {
+    var med = calcMedian(priorExpAmts);
+    if (med > 0 && amt >= Math.round(med * cfg.spikeMultiplier)) {
+      reasons.push("Gấp " + (amt / med).toFixed(1) + "× mức chi thường ngày (trung vị " + fmtVND(med) + ")");
+    }
+  }
+
+  // 3. Đột biến tổng chi trong cùng ngày
+  if (cfg.spikeDailyLimit > 0 && sameDayTotal >= cfg.spikeDailyLimit) {
+    reasons.push("Tổng chi ngày " + fmtDate(tx.txDate) + " đạt " + fmtVND(sameDayTotal) + " (vượt mức ngày " + fmtVND(cfg.spikeDailyLimit) + ")");
+  } else if (cfg.spikeMultiplier > 0) {
+    var priorDayTotals = Object.keys(priorDayMap).map(function (k) { return priorDayMap[k]; });
+    if (priorDayTotals.length >= 3) {
+      var medDay = calcMedian(priorDayTotals);
+      if (medDay > 0 && sameDayTotal >= Math.round(medDay * cfg.spikeMultiplier)) {
+        reasons.push("Tổng chi ngày (" + fmtVND(sameDayTotal) + ") gấp " + (sameDayTotal / medDay).toFixed(1) + "× trung vị ngày (" + fmtVND(medDay) + ")");
+      }
+    }
+  }
+
+  // 4. Chiếm tỷ trọng lớn trên số dư khả dụng trước giao dịch
+  var pctOfBal = 0;
+  if (cfg.spikeBalancePct > 0 && prevCashBalance > 0) {
+    pctOfBal = Math.round((amt / prevCashBalance) * 100);
+    if (pctOfBal >= cfg.spikeBalancePct) {
+      reasons.push("Chiếm " + pctOfBal + "% số dư khả dụng trước khi chi (" + fmtVND(prevCashBalance) + ")");
+    }
+  }
+
+  var severity = "warn";
+  if (reasons.length >= 2 || (prevCashBalance > 0 && amt >= prevCashBalance * 0.5)) {
+    severity = "high";
+  }
+  return { triggered: reasons.length > 0, reasons: reasons, severity: severity };
+}
+
+function triggerSpikeNotification(tx, evalRes) {
+  if (!evalRes || !evalRes.triggered) return;
+  tx.spikeReasons = evalRes.reasons.slice();
+  activeSpikeAlert = {
+    txId: tx.id,
+    amount: tx.amount,
+    category: tx.category,
+    note: tx.note,
+    txDate: tx.txDate,
+    reasons: evalRes.reasons.slice(),
+    severity: evalRes.severity,
+    isTest: false
+  };
+  renderSpikeBanner();
+  if (state.settings.soundEnabled) playSpikeBeep();
+  sendBrowserNotif(
+    "⚠ Cảnh báo chi tiêu đột biến!",
+    "-" + fmtVND(tx.amount) + " (" + tx.category + ") — " + evalRes.reasons[0]
+  );
+  toast("⚠ Chi tiêu đột biến: -" + fmtVND(tx.amount) + " (" + evalRes.reasons[0] + ")", evalRes.severity === "high" ? "err" : "warn");
+}
+
+function dismissSpikeBanner() {
+  activeSpikeAlert = null;
+  renderSpikeBanner();
+}
+
+function undoSpikeTx(txId) {
+  if (deleteTxById(state, txId)) {
+    activeSpikeAlert = null;
+    saveState();
+    renderAll();
+    toast("Đã hoàn tác khoản chi đột biến.", "ok");
+  }
+}
+
+function openSpikeSettings() {
+  switchTab("backup");
+  setTimeout(function () {
+    var card = document.getElementById("spikeConfigCard");
+    if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 80);
+}
+
+function renderSpikeBanner() {
+  var box = document.getElementById("spikeAlertBanner");
+  if (!box) return;
+  if (!activeSpikeAlert) {
+    box.className = "spike-banner hidden";
+    box.innerHTML = "";
+    return;
+  }
+  var a = activeSpikeAlert;
+  var undoBtnId = "undoSpike_" + (a.txId || "test");
+  box.className = "spike-banner" + (a.severity === "high" ? " high" : "");
+  box.innerHTML =
+    '<div class="spike-head">' +
+      '<div class="spike-title">⚠ Cảnh báo chi tiêu đột biến' + (a.isTest ? ' (Thử nghiệm)' : '') + '</div>' +
+      '<button type="button" class="btn btn-xs btn-soft" onclick="dismissSpikeBanner()">Đã hiểu</button>' +
+    '</div>' +
+    '<div class="spike-body">' +
+      '<div><strong class="tabular text-red">-' + fmtVND(a.amount) + '</strong> · <strong>' + esc(a.category) + '</strong>' + (a.note ? ' <span style="color:var(--text-muted);">(' + esc(a.note) + ')</span>' : '') + '</div>' +
+      '<ul class="spike-reasons">' + a.reasons.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join("") + '</ul>' +
+    '</div>' +
+    '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+      (!a.isTest && a.txId ? '<button type="button" id="' + undoBtnId + '" class="btn btn-xs btn-soft-red" onclick="armedAction(\'' + undoBtnId + '\', function(){undoSpikeTx(\'' + a.txId + '\');}, \'Xác nhận hoàn tác?\')">Hoàn tác khoản này</button>' : '') +
+      '<button type="button" class="btn btn-xs btn-soft" onclick="openSpikeSettings()">Chỉnh ngưỡng</button>' +
+    '</div>';
+}
+
+function saveSpikeSettings() {
+  setInlineError("cfgSpikeError", "");
+  var enabled = document.getElementById("cfgSpikeEnabled").checked;
+  var fixedRaw = document.getElementById("cfgSpikeFixed").value.trim();
+  var dailyRaw = document.getElementById("cfgSpikeDaily").value.trim();
+  var fixedVal = 0, dailyVal = 0;
+
+  if (fixedRaw && fixedRaw !== "0") {
+    var rf = parseMoneyExpression(fixedRaw, state.settings);
+    if (!rf.ok || rf.value < 0) { setInlineError("cfgSpikeError", "Ngưỡng đơn lẻ: " + (rf.error || "Không hợp lệ")); return; }
+    fixedVal = Math.round(Math.abs(rf.value));
+  }
+  if (dailyRaw && dailyRaw !== "0") {
+    var rd = parseMoneyExpression(dailyRaw, state.settings);
+    if (!rd.ok || rd.value < 0) { setInlineError("cfgSpikeError", "Hạn mức ngày: " + (rd.error || "Không hợp lệ")); return; }
+    dailyVal = Math.round(Math.abs(rd.value));
+  }
+
+  state.settings.spikeAlertEnabled = enabled;
+  state.settings.spikeFixedLimit = fixedVal;
+  state.settings.spikeDailyLimit = dailyVal;
+  state.settings.spikeMultiplier = Math.max(0, Number(document.getElementById("cfgSpikeMult").value) || 0);
+  state.settings.spikeBalancePct = Math.max(0, Number(document.getElementById("cfgSpikeBalPct").value) || 0);
+  saveState();
+  syncSettingsUI();
+  toast(enabled ? "Đã lưu cài đặt cảnh báo chi tiêu đột biến!" : "Đã tắt cảnh báo chi tiêu đột biến.", "ok");
+}
+
+function testSpikeAlertUI() {
+  var lim = state.settings.spikeFixedLimit > 0 ? state.settings.spikeFixedLimit : 500000;
+  var demoAmt = Math.round(lim * 1.5);
+  activeSpikeAlert = {
+    txId: "",
+    amount: demoAmt,
+    category: "Mua sắm",
+    note: "Giao dịch thử nghiệm",
+    txDate: todayStr(),
+    reasons: [
+      "Vượt ngưỡng đơn lẻ (" + fmtVND(lim) + ")",
+      "Gấp 3.2× mức chi thường ngày (trung vị 200.000 đ)"
+    ],
+    severity: "high",
+    isTest: true
+  };
+  renderSpikeBanner();
+  if (state.settings.soundEnabled) playSpikeBeep();
+  sendBrowserNotif("⚠ Thử cảnh báo chi tiêu đột biến", "-" + fmtVND(demoAmt) + " (Mua sắm)");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  toast("Đã hiển thị banner cảnh báo ở đầu trang!", "warn");
+}
+
 function requestNotifPermission() {
-  if (typeof Notification === "undefined") { toast("Trình duyệt không hỗ trợ Notification API.", "err"); return; }
+  if (typeof Notification === "undefined") { toast("Trình duyệt không hỗ trợ Notification API (trên iOS cần thêm ra màn hình chính trước).", "err"); return; }
   try {
     Notification.requestPermission().then(function (perm) {
-      toast(perm === "granted" ? "Đã bật thông báo trình duyệt!" : "Chưa được cấp quyền thông báo.", perm === "granted" ? "ok" : "err");
+      if (perm === "granted") {
+        toast("Đã bật thông báo! Đang gửi thử 1 thông báo...", "ok");
+        sendBrowserNotif("Sổ Tiền & Nợ đã bật nhắc nhở", "Ứng dụng sẽ hiện thông báo nhắc nợ, nạp quỹ và chi tiêu đột biến khi mở app.", "perm_test");
+      } else {
+        toast("Chưa được cấp quyền thông báo. Kiểm tra Cài đặt trang web trên trình duyệt.", "err");
+      }
     });
   } catch (e) { toast("Không thể bật thông báo trong chế độ này.", "err"); }
 }
-function sendBrowserNotif(title, body) {
-  if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-    try { new Notification(title, { body: body }); } catch (e) {}
-  }
+
+function sendBrowserNotif(title, body, tagName) {
+  if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+  var opts = {
+    body: String(body || ""),
+    icon: "./icon-192.png",
+    badge: "./icon-192.png",
+    tag: tagName || "so_tien_no_alert",
+    renotify: true
+  };
+  try {
+    if ("serviceWorker" in navigator && navigator.serviceWorker && navigator.serviceWorker.ready) {
+      navigator.serviceWorker.ready.then(function (reg) {
+        if (reg && typeof reg.showNotification === "function") {
+          return reg.showNotification(title, opts);
+        }
+        try { new Notification(title, opts); } catch (e2) {}
+      }).catch(function () {
+        try { new Notification(title, opts); } catch (e3) {}
+      });
+      return;
+    }
+  } catch (e) {}
+  try { new Notification(title, opts); } catch (e4) {}
 }
 
 function tickClock() {
@@ -1788,21 +2226,62 @@ function tickClock() {
   var ts = document.getElementById("txLiveStamp");
   if (ts) ts.textContent = hms + " • " + dmy;
 
-  var nodes = document.querySelectorAll("[data-countdown-debt-id]");
-  for (var i = 0; i < nodes.length; i++) {
-    var el = nodes[i], id = el.getAttribute("data-countdown-debt-id");
+  var needBannerRefresh = false;
+
+  // 1. Cập nhật đồng hồ đếm ngược các khoản nợ (hoạt động dù đang ở tab nào)
+  var debtNodes = document.querySelectorAll("[data-countdown-debt-id]");
+  for (var i = 0; i < debtNodes.length; i++) {
+    var el = debtNodes[i], id = el.getAttribute("data-countdown-debt-id");
     var d = state.debts.find(function (x) { return x.id === id; });
     if (!d || d.remaining <= 0) continue;
     var cd = computeCountdown(d, nowTs);
     if (!cd) continue;
     el.textContent = cd.text;
     el.className = cd.cls;
-    if (cd.status === "overdue" && !alertedOverdueIds[d.id] && (!snoozedUntil[d.id] || nowTs > snoozedUntil[d.id])) {
-      alertedOverdueIds[d.id] = true;
+  }
+  for (var di = 0; di < state.debts.length; di++) {
+    var dt = state.debts[di];
+    if (!dt || dt.remaining <= 0 || !dt.dueDate) continue;
+    var dKey = "debt_" + dt.id;
+    var dcd = computeCountdown(dt, nowTs);
+    if (!dcd) continue;
+    if (dcd.status === "overdue" && !alertedOverdueIds[dKey] && (!snoozedUntil[dKey] || nowTs > snoozedUntil[dKey])) {
+      alertedOverdueIds[dKey] = true;
+      needBannerRefresh = true;
       if (state.settings.soundEnabled) playBeep();
-      sendBrowserNotif("Đến hạn đóng tiền nợ!", d.name + " (" + fmtNegVND(d.remaining) + ")");
+      sendBrowserNotif("⏰ Đến hạn đóng tiền nợ!", dt.name + " (" + fmtNegVND(dt.remaining) + ")", dKey);
+      toast("⏰ Đến hạn trả nợ: " + dt.name + " (" + fmtNegVND(dt.remaining) + ")", "err");
     }
   }
+
+  // 2. Cập nhật đồng hồ đếm ngược các quỹ tiết kiệm
+  var savNodes = document.querySelectorAll("[data-countdown-savings-id]");
+  for (var j = 0; j < savNodes.length; j++) {
+    var sel = savNodes[j], sid = sel.getAttribute("data-countdown-savings-id");
+    var g = state.savings.find(function (x) { return x.id === sid; });
+    if (!g || g.saved >= g.target) continue;
+    var scd = computeSavingsCountdown(g, nowTs);
+    if (!scd) continue;
+    sel.textContent = scd.text;
+    sel.className = scd.cls;
+  }
+  for (var si = 0; si < state.savings.length; si++) {
+    var sg = state.savings[si];
+    if (!sg || sg.saved >= sg.target || !sg.remindDate) continue;
+    var sKey = "sav_" + sg.id;
+    var sgCd = computeSavingsCountdown(sg, nowTs);
+    if (!sgCd) continue;
+    if (sgCd.status === "overdue" && !alertedOverdueIds[sKey] && (!snoozedUntil[sKey] || nowTs > snoozedUntil[sKey])) {
+      alertedOverdueIds[sKey] = true;
+      needBannerRefresh = true;
+      if (state.settings.soundEnabled) playBeep();
+      var planTxt = sg.plannedAmount > 0 ? (" • Dự kiến " + fmtVND(sg.plannedAmount)) : (" • Còn thiếu " + fmtVND(Math.max(0, sg.target - sg.saved)));
+      sendBrowserNotif("💰 Đến giờ nạp quỹ tiết kiệm!", sg.name + planTxt, sKey);
+      toast("💰 Đến giờ nạp quỹ: " + sg.name + planTxt, "warn");
+    }
+  }
+
+  if (needBannerRefresh) renderReminderBanner();
 }
 
 /* =========================================================================
@@ -1835,8 +2314,12 @@ function updatePreview(inputId, previewId, errId, mode) {
     box.className = "live-preview warn";
     box.textContent = "= " + r.display + " · " + r.elapsedMs + " ms (" + r.warnings.join(" · ") + ")";
   } else {
-    box.className = "live-preview";
-    box.textContent = "= " + r.display + " · " + r.elapsedMs + " ms";
+    var spikeHint = "";
+    if (inputId === "txAmount" && currentTxType === "expense" && state.settings.spikeAlertEnabled && state.settings.spikeFixedLimit > 0 && Math.abs(r.value) >= state.settings.spikeFixedLimit) {
+      spikeHint = " · ⚠ Khoản chi đột biến (≥ " + fmtVND(state.settings.spikeFixedLimit) + ")";
+    }
+    box.className = spikeHint ? "live-preview warn" : "live-preview";
+    box.textContent = "= " + r.display + " · " + r.elapsedMs + " ms" + spikeHint;
   }
   return r;
 }
@@ -2086,8 +2569,10 @@ function updateQuickPreview() {
     box.textContent = "TẠO NỢ MỚI • " + fmtNegVND(amt) + " · " + r.elapsedMs + " ms";
     return;
   }
-  box.className = r.warnings.length ? "live-preview warn" : (cmd.type === "income" ? "live-preview inc" : "live-preview");
-  box.textContent = (cmd.type === "income" ? "THU NHẬP · +" : "CHI TIÊU · -") + r.display + " · " + cmd.category + (cmd.note ? " (" + cmd.note + ")" : "") + " · " + r.elapsedMs + " ms";
+  var qSpikeHint = (cmd.type === "expense" && state.settings.spikeAlertEnabled && state.settings.spikeFixedLimit > 0 && amt >= state.settings.spikeFixedLimit)
+    ? (" · ⚠ Đột biến (≥ " + fmtVND(state.settings.spikeFixedLimit) + ")") : "";
+  box.className = (r.warnings.length || qSpikeHint) ? "live-preview warn" : (cmd.type === "income" ? "live-preview inc" : "live-preview");
+  box.textContent = (cmd.type === "income" ? "THU NHẬP · +" : "CHI TIÊU · -") + r.display + " · " + cmd.category + (cmd.note ? " (" + cmd.note + ")" : "") + " · " + r.elapsedMs + " ms" + qSpikeHint;
 }
 
 function addChip(inputId, chunk) {
@@ -2159,40 +2644,87 @@ function renderDashboard() {
   sBadge.classList.toggle("hidden", state.savings.length <= 0);
 
   renderReminderBanner();
+  renderSpikeBanner();
 }
 
 function renderReminderBanner() {
   var box = document.getElementById("debtReminderBanner");
   var nowTs = Date.now(), alerts = [], hasOverdue = false;
+
   for (var i = 0; i < state.debts.length; i++) {
     var d = state.debts[i];
     if (d.remaining <= 0 || !d.dueDate) continue;
-    if (snoozedUntil[d.id] && nowTs < snoozedUntil[d.id]) continue;
+    var dKey = "debt_" + d.id;
+    if (snoozedUntil[dKey] && nowTs < snoozedUntil[dKey]) continue;
     var cd = computeCountdown(d, nowTs);
     if (cd && cd.inRemindWindow) {
       if (cd.status === "overdue") hasOverdue = true;
-      alerts.push({ debt: d, cd: cd });
+      alerts.push({ kind: "debt", item: d, cd: cd, sortTs: cd.diffSec });
     }
   }
+
+  for (var j = 0; j < state.savings.length; j++) {
+    var g = state.savings[j];
+    if (g.saved >= g.target || !g.remindDate) continue;
+    var sKey = "sav_" + g.id;
+    if (snoozedUntil[sKey] && nowTs < snoozedUntil[sKey]) continue;
+    var scd = computeSavingsCountdown(g, nowTs);
+    if (scd && scd.inRemindWindow) {
+      if (scd.status === "overdue") hasOverdue = true;
+      alerts.push({ kind: "savings", item: g, cd: scd, sortTs: scd.diffSec });
+    }
+  }
+
   if (!alerts.length) { box.className = "reminder-banner hidden"; box.innerHTML = ""; return; }
+  alerts.sort(function (a, b) { return a.sortTs - b.sortTs; });
+
   box.className = "reminder-banner" + (hasOverdue ? " overdue" : "");
   box.innerHTML = '<div class="reminder-head">' +
-    '<div class="reminder-title">⏰ Nhắc đóng tiền trả nợ (' + alerts.length + ' khoản ' + (hasOverdue ? 'quá hạn / sắp đến hạn' : 'sắp đến hạn') + ')</div>' +
+    '<div class="reminder-title">⏰ Trung tâm nhắc đóng tiền (' + alerts.length + ' mục ' + (hasOverdue ? 'đến hạn / quá hạn' : 'sắp đến hạn') + ')</div>' +
     '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
     '<button type="button" class="btn btn-xs btn-soft" onclick="toggleSoundQuick()">' + (state.settings.soundEnabled ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt') + '</button>' +
     '<button type="button" class="btn btn-xs btn-soft-primary" onclick="requestNotifPermission()">🔔 Thông báo</button></div></div>' +
     alerts.map(function (a) {
-      return '<div class="reminder-item"><div><strong>' + esc(a.debt.name) + '</strong> <span class="tabular text-red">(' + fmtNegVND(a.debt.remaining) + ')</span> ' +
-        '<span data-countdown-debt-id="' + a.debt.id + '" class="' + a.cd.cls + '">' + a.cd.text + '</span></div>' +
+      if (a.kind === "debt") {
+        var d = a.item;
+        return '<div class="reminder-item"><div class="reminder-item-meta">' +
+          '<span class="tag tag-exp">Nợ</span><strong>' + esc(d.name) + '</strong> <span class="tabular text-red">(' + fmtNegVND(d.remaining) + ')</span> ' +
+          '<span data-countdown-debt-id="' + d.id + '" class="' + a.cd.cls + '">' + a.cd.text + '</span></div>' +
+          '<div style="display:flex; gap:6px;">' +
+          '<button type="button" class="btn btn-xs btn-primary" onclick="payDebtFromBanner(\'' + d.id + '\')">Trả ngay</button>' +
+          '<button type="button" class="btn btn-xs btn-soft" onclick="snoozeReminder(\'debt_' + d.id + '\')">Hoãn 1h</button></div></div>';
+      }
+      var g = a.item;
+      var amtNote = g.plannedAmount > 0 ? ("Nạp " + fmtVND(g.plannedAmount)) : ("Thiếu " + fmtVND(Math.max(0, g.target - g.saved)));
+      return '<div class="reminder-item"><div class="reminder-item-meta">' +
+        '<span class="tag tag-sav">Quỹ TK</span><strong>' + esc(g.name) + '</strong> <span class="tabular text-teal">(' + amtNote + ')</span> ' +
+        '<span data-countdown-savings-id="' + g.id + '" class="' + a.cd.cls + '">' + a.cd.text + '</span></div>' +
         '<div style="display:flex; gap:6px;">' +
-        '<button type="button" class="btn btn-xs btn-primary" onclick="payDebtFromBanner(\'' + a.debt.id + '\')">Trả ngay</button>' +
-        '<button type="button" class="btn btn-xs btn-soft" onclick="snoozeDebt(\'' + a.debt.id + '\')">Hoãn 1 giờ</button></div></div>';
+        '<button type="button" class="btn btn-xs btn-teal" onclick="depositSavingsFromBanner(\'' + g.id + '\')">Nạp ngay</button>' +
+        '<button type="button" class="btn btn-xs btn-soft" onclick="snoozeReminder(\'sav_' + g.id + '\')">Hoãn 1h</button></div></div>';
     }).join("");
 }
 
 function toggleSoundQuick() { state.settings.soundEnabled = !state.settings.soundEnabled; saveState(); syncSettingsUI(); renderReminderBanner(); }
-function snoozeDebt(id) { snoozedUntil[id] = Date.now() + 3600 * 1000; renderReminderBanner(); toast("Đã hoãn nhắc khoản nợ này trong 1 giờ."); }
+function snoozeReminder(key) { snoozedUntil[key] = Date.now() + 3600 * 1000; renderReminderBanner(); toast("Đã hoãn nhắc mục này trong 1 giờ."); }
 function payDebtFromBanner(id) { switchTab("debt"); openPayDebtId = id; openEditDebtId = null; renderDebts(); }
+function depositSavingsFromBanner(id) {
+  switchTab("savings");
+  openSavEditId = null; openSavWithdrawId = null;
+  renderSavings();
+  setTimeout(function () {
+    var g = state.savings.find(function (x) { return x.id === id; });
+    var inp = document.getElementById("savAddIn_" + id);
+    if (inp) {
+      if (g && g.plannedAmount > 0 && !inp.value) {
+        inp.value = String(g.plannedAmount);
+        inp.dispatchEvent(new Event("input"));
+      }
+      inp.focus();
+      inp.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, 60);
+}
 
 function switchTab(tab) {
   ["cashflow", "savings", "debt", "calc", "backup"].forEach(function (t) {
@@ -2241,7 +2773,7 @@ function addDebtRecord(targetState, opts) {
     id: genId(), name: name, principal: amount, remaining: amount,
     monthlyInterestRate: Math.max(0, Number(opts.rate) || 0),
     dueDate: opts.dueDate || "", dueTime: opts.dueTime || "09:00",
-    recurrence: opts.recurrence === "monthly" ? "monthly" : "once",
+    recurrence: (opts.recurrence === "monthly" || opts.recurrence === "weekly") ? opts.recurrence : "once",
     remindBeforeHours: opts.remindBeforeHours != null ? Number(opts.remindBeforeHours) : 24,
     note: opts.note || "", createdAt: new Date().toISOString(), payments: []
   };
@@ -2249,16 +2781,37 @@ function addDebtRecord(targetState, opts) {
   return { ok: true, debt: debt };
 }
 
+function stepYmdByRecurrence(ymd, recurrence) {
+  if (!ymd) return "";
+  var p = String(ymd).split("-");
+  if (p.length !== 3) return ymd;
+  var yr = Number(p[0]), mo = Number(p[1]) - 1, day = Number(p[2]);
+  var dt;
+  if (recurrence === "daily") {
+    dt = new Date(yr, mo, day + 1);
+  } else if (recurrence === "weekly") {
+    dt = new Date(yr, mo, day + 7);
+  } else {
+    var nextMo = mo + 1;
+    var maxDay = new Date(yr, nextMo + 1, 0).getDate();
+    dt = new Date(yr, nextMo, Math.min(day, maxDay));
+  }
+  return dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
+}
+
 function advanceMonthlyDueDate(d) {
   if (!d || !d.dueDate) return;
-  var p = d.dueDate.split("-");
-  if (p.length !== 3) return;
-  var yr = Number(p[0]), mo = Number(p[1]), day = Number(p[2]);
-  var maxDay = new Date(yr, mo + 1, 0).getDate();
-  var dt = new Date(yr, mo, Math.min(day, maxDay));
-  d.dueDate = dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
-  delete alertedOverdueIds[d.id];
-  delete snoozedUntil[d.id];
+  var rec = d.recurrence === "weekly" ? "weekly" : "monthly";
+  d.dueDate = stepYmdByRecurrence(d.dueDate, rec);
+  delete alertedOverdueIds["debt_" + d.id];
+  delete snoozedUntil["debt_" + d.id];
+}
+
+function advanceSavingsReminderDate(g) {
+  if (!g || !g.remindDate || !g.recurrence || g.recurrence === "none") return;
+  g.remindDate = stepYmdByRecurrence(g.remindDate, g.recurrence);
+  delete alertedOverdueIds["sav_" + g.id];
+  delete snoozedUntil["sav_" + g.id];
 }
 
 function repayDebt(targetState, debtId, rawPrincipal, rawInterest, txDateOverride) {
@@ -2279,7 +2832,7 @@ function repayDebt(targetState, debtId, rawPrincipal, rawInterest, txDateOverrid
   d.remaining = Math.max(0, d.remaining - payPrincipal);
   if (!Array.isArray(d.payments)) d.payments = [];
   d.payments.unshift({ id: genId(), txId: txId, amount: payPrincipal, paidAt: nowIso });
-  if (d.remaining > 0 && d.recurrence === "monthly" && d.dueDate) advanceMonthlyDueDate(d);
+  if (d.remaining > 0 && (d.recurrence === "monthly" || d.recurrence === "weekly") && d.dueDate) advanceMonthlyDueDate(d);
 
   targetState.transactions.unshift({
     id: txId, type: "debt_repay", amount: payPrincipal,
@@ -2324,11 +2877,29 @@ function addSavingsGoal(targetState, opts) {
     if (!iParsed.ok) return { ok: false, error: "Số tiền ban đầu: " + iParsed.error };
     initAmt = Math.round(Math.abs(iParsed.value));
   }
+  var plannedAmt = 0;
+  if (opts.rawPlanned && String(opts.rawPlanned).trim()) {
+    var plParsed = parseMoneyExpression(opts.rawPlanned, targetState.settings);
+    if (!plParsed.ok) return { ok: false, error: "Số tiền dự kiến mỗi kỳ: " + plParsed.error };
+    plannedAmt = Math.round(Math.abs(plParsed.value));
+  }
+  var validSavRec = ["none", "daily", "weekly", "monthly"];
+  var rec = validSavRec.indexOf(opts.recurrence) !== -1 ? opts.recurrence : "none";
+  var remindDate = opts.remindDate || "";
+  if (!remindDate && rec !== "none") {
+    remindDate = offsetDateStr(rec === "daily" ? 1 : rec === "weekly" ? 7 : 30);
+  }
   var nowIso = new Date().toISOString();
   var name = (opts.name && String(opts.name).trim()) ? String(opts.name).trim() : "Mục tiêu tiết kiệm #" + (targetState.savings.length + 1);
   var goal = {
     id: genId(), name: name, target: targetAmt, saved: initAmt,
-    targetDate: opts.targetDate || "", note: opts.note || "", createdAt: nowIso,
+    targetDate: opts.targetDate || "",
+    remindDate: remindDate,
+    remindTime: opts.remindTime || "20:00",
+    recurrence: rec,
+    remindBeforeHours: opts.remindBeforeHours != null ? Math.max(0, Number(opts.remindBeforeHours) || 0) : 0,
+    plannedAmount: plannedAmt,
+    note: opts.note || "", createdAt: nowIso,
     history: initAmt > 0 ? [{ id: genId(), txId: "", kind: "deposit", amount: initAmt, at: nowIso, note: "Số dư ban đầu" }] : []
   };
   targetState.savings.unshift(goal);
@@ -2345,6 +2916,12 @@ function depositSavings(targetState, goalId, rawAmount, txDateOverride, noteOver
 
   var nowIso = new Date().toISOString(), useDate = txDateOverride || todayStr(), txId = genId();
   g.saved += amt;
+  if (g.saved < g.target && g.remindDate && g.recurrence && g.recurrence !== "none") {
+    advanceSavingsReminderDate(g);
+  } else {
+    delete alertedOverdueIds["sav_" + g.id];
+    delete snoozedUntil["sav_" + g.id];
+  }
   if (!Array.isArray(g.history)) g.history = [];
   g.history.unshift({ id: genId(), txId: txId, kind: "deposit", amount: amt, at: nowIso, note: noteOverride || "Nạp tiết kiệm" });
 
@@ -2415,11 +2992,15 @@ function executeQuickCommand(targetState, raw, selectedTargetId, txDateOverride)
     return dRes.ok ? { ok: true, msg: "Đã thêm khoản nợ: " + dRes.debt.name + " (" + fmtNegVND(dRes.debt.remaining) + ")" } : dRes;
   }
 
-  targetState.transactions.unshift({
+  var prevBalQ = computeTotals(targetState).cashBalance;
+  var newQuickTx = {
     id: genId(), type: cmd.type, amount: amt,
-    category: cmd.category, note: cmd.note, txDate: useDate, createdAt: new Date().toISOString(), debtId: "", savingsId: ""
-  });
-  return { ok: true, msg: "Đã lưu " + (cmd.type === "income" ? "thu nhập " : "chi tiêu ") + fmtVND(amt) + "!" };
+    category: cmd.category, note: cmd.note, txDate: useDate, createdAt: new Date().toISOString(), debtId: "", savingsId: "", spikeReasons: []
+  };
+  targetState.transactions.unshift(newQuickTx);
+  var spikeEvalQ = evaluateSpendingSpike(targetState, newQuickTx, prevBalQ);
+  if (spikeEvalQ.triggered) newQuickTx.spikeReasons = spikeEvalQ.reasons.slice();
+  return { ok: true, msg: "Đã lưu " + (cmd.type === "income" ? "thu nhập " : "chi tiêu ") + fmtVND(amt) + "!", tx: newQuickTx, spikeEval: spikeEvalQ };
 }
 
 /* =========================================================================
@@ -2449,26 +3030,38 @@ function handleQuickSubmit(e) {
   document.getElementById("quickInput").value = "";
   updateQuickPreview();
   saveState(); renderAll();
-  toast(res.msg, "ok");
+  if (res.spikeEval && res.spikeEval.triggered && res.tx) {
+    triggerSpikeNotification(res.tx, res.spikeEval);
+  } else {
+    toast(res.msg, "ok");
+  }
 }
 
 function handleTxSubmit(e) {
   e.preventDefault();
   var r = parseMoneyExpression(document.getElementById("txAmount").value, state.settings);
   if (!r.ok || Math.round(Math.abs(r.value)) <= 0) { setInlineError("txError", r.error || "Số tiền phải lớn hơn 0"); return; }
+  var prevBalTx = computeTotals(state).cashBalance;
   var txDate = document.getElementById("txDate").value || todayStr(), nowIso = new Date().toISOString();
-  state.transactions.unshift({
+  var newTx = {
     id: genId(), type: currentTxType, amount: Math.round(Math.abs(r.value)),
     category: document.getElementById("txCategory").value,
     note: document.getElementById("txNote").value.trim(),
-    txDate: txDate, createdAt: nowIso, debtId: "", savingsId: ""
-  });
+    txDate: txDate, createdAt: nowIso, debtId: "", savingsId: "", spikeReasons: []
+  };
+  state.transactions.unshift(newTx);
+  var spikeEvalTx = evaluateSpendingSpike(state, newTx, prevBalTx);
+  if (spikeEvalTx.triggered) newTx.spikeReasons = spikeEvalTx.reasons.slice();
   document.getElementById("txAmount").value = "";
   document.getElementById("txNote").value = "";
   updatePreview("txAmount", "txPreview", "txError", "");
   document.getElementById("statMonth").value = txDate.slice(0, 7);
   saveState(); renderAll();
-  toast("Đã lưu lúc " + formatDateTimeFull(nowIso), "ok");
+  if (spikeEvalTx.triggered) {
+    triggerSpikeNotification(newTx, spikeEvalTx);
+  } else {
+    toast("Đã lưu lúc " + formatDateTimeFull(nowIso), "ok");
+  }
 }
 
 function deleteTxById(targetState, id) {
@@ -2489,6 +3082,9 @@ function deleteTxById(targetState, id) {
     if (g2) { g2.saved += tx.amount; g2.history = (g2.history || []).filter(function (h) { return h.txId !== id; }); }
   }
   targetState.transactions.splice(idx, 1);
+  if (activeSpikeAlert && activeSpikeAlert.txId === id) {
+    activeSpikeAlert = null;
+  }
   return true;
 }
 function uiDeleteTx(id) { if (deleteTxById(state, id)) { saveState(); renderAll(); toast("Đã xóa giao dịch."); } }
@@ -2539,7 +3135,8 @@ function renderTxList() {
     if (scope === "today" && t.txDate !== today) return false;
     if (scope === "date" && t.txDate !== filterDate) return false;
     if (scope === "month" && !(t.txDate || "").startsWith(month)) return false;
-    if (fType !== "all" && t.type !== fType) return false;
+    if (fType === "spike") { if (!t.spikeReasons || !t.spikeReasons.length) return false; }
+    else if (fType !== "all" && t.type !== fType) return false;
     if (q && stripAccent((t.category + " " + (t.note || "")).toLowerCase()).indexOf(q) === -1) return false;
     return true;
   }).sort(function (a, b) {
@@ -2571,7 +3168,8 @@ function renderTxList() {
       var cd = new Date(t.createdAt);
       var cYmd = isNaN(cd.getTime()) ? "" : (cd.getFullYear() + "-" + pad2(cd.getMonth() + 1) + "-" + pad2(cd.getDate()));
       var diffDay = cYmd && cYmd !== t.txDate;
-      return '<div class="tx-row"><div class="tx-left"><div class="tx-top"><span class="tag ' + tagCls + '">' + tagLbl + '</span><span class="tx-cat">' + esc(t.category) + '</span></div>' +
+      var spikeBadge = (t.spikeReasons && t.spikeReasons.length) ? '<span class="tag tag-spike" title="' + esc(t.spikeReasons.join(" · ")) + '">⚠ Đột biến</span>' : '';
+      return '<div class="tx-row"><div class="tx-left"><div class="tx-top"><span class="tag ' + tagCls + '">' + tagLbl + '</span>' + spikeBadge + '<span class="tx-cat">' + esc(t.category) + '</span></div>' +
         (t.note ? '<div class="tx-note">' + esc(t.note) + '</div>' : '') +
         '<div class="tx-ts tabular ' + (diffDay ? 'diff-day' : '') + '">Nhập lúc ' + esc(formatDateTimeFull(t.createdAt)) + (diffDay ? ' (khác ngày)' : '') + '</div></div>' +
         '<div class="tx-right"><span class="tx-amt tabular ' + amtCls + '">' + sign + fmtVND(t.amount) + '</span>' +
@@ -2590,6 +3188,10 @@ function renderTxList() {
 /* =========================================================================
  * 9. TAB 2: TIẾT KIỆM
  * ========================================================================= */
+function setQuickSavRemindDate(days) {
+  document.getElementById("savRemindDate").value = offsetDateStr(days);
+}
+
 function handleAddSavings(e) {
   e.preventDefault();
   var res = addSavingsGoal(state, {
@@ -2597,6 +3199,11 @@ function handleAddSavings(e) {
     rawTarget: document.getElementById("savTarget").value,
     rawInitial: document.getElementById("savInitial").value,
     targetDate: document.getElementById("savDate").value || "",
+    remindDate: document.getElementById("savRemindDate").value || "",
+    remindTime: document.getElementById("savRemindTime").value || "20:00",
+    recurrence: document.getElementById("savRecurrence").value,
+    remindBeforeHours: Number(document.getElementById("savRemindBefore").value),
+    rawPlanned: document.getElementById("savPlanned").value,
     note: document.getElementById("savNote").value.trim()
   });
   if (!res.ok) { setInlineError("savTargetError", res.error); return; }
@@ -2604,11 +3211,87 @@ function handleAddSavings(e) {
   document.getElementById("savTarget").value = "";
   document.getElementById("savInitial").value = "";
   document.getElementById("savDate").value = "";
+  document.getElementById("savRemindDate").value = "";
+  document.getElementById("savRemindTime").value = "20:00";
+  document.getElementById("savRecurrence").value = "none";
+  document.getElementById("savRemindBefore").value = "0";
+  document.getElementById("savPlanned").value = "";
   document.getElementById("savNote").value = "";
   updatePreview("savTarget", "savTargetPreview", "savTargetError", "teal");
   updatePreview("savInitial", "savInitialPreview", "", "");
+  updatePreview("savPlanned", "savPlannedPreview", "", "");
   saveState(); renderAll();
   toast("Đã tạo mục tiêu tiết kiệm: " + res.goal.name, "ok");
+}
+
+function uiAdvanceSavingsPeriod(id) {
+  var g = state.savings.find(function (x) { return x.id === id; });
+  if (!g || !g.remindDate || !g.recurrence || g.recurrence === "none") return;
+  advanceSavingsReminderDate(g);
+  saveState(); renderAll();
+  toast("Đã chuyển lịch nhắc nạp quỹ sang " + fmtDate(g.remindDate), "ok");
+}
+
+function formatIcsLocalDt(ymd, hm, addHours) {
+  var p = String(ymd).split("-"), tp = String(hm || "09:00").split(":");
+  var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), (Number(tp[0]) || 0) + (addHours || 0), Number(tp[1]) || 0, 0);
+  return dt.getFullYear() + pad2(dt.getMonth() + 1) + pad2(dt.getDate()) + "T" + pad2(dt.getHours()) + pad2(dt.getMinutes()) + "00";
+}
+
+function formatIcsUtcStamp() {
+  var d = new Date();
+  return d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) + "T" + pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + pad2(d.getUTCSeconds()) + "Z";
+}
+
+function recurrenceToRrule(rec) {
+  if (rec === "daily") return "RRULE:FREQ=DAILY";
+  if (rec === "weekly") return "RRULE:FREQ=WEEKLY";
+  if (rec === "monthly") return "RRULE:FREQ=MONTHLY";
+  return "";
+}
+
+function openGoogleCalendarUrl(title, details, ymd, hm, recurrence) {
+  var startStr = formatIcsLocalDt(ymd, hm, 0);
+  var endStr = formatIcsLocalDt(ymd, hm, 1);
+  var url = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+    "&text=" + encodeURIComponent(title) +
+    "&dates=" + encodeURIComponent(startStr + "/" + endStr) +
+    "&details=" + encodeURIComponent(details);
+  var rrule = recurrenceToRrule(recurrence);
+  if (rrule) url += "&recur=" + encodeURIComponent(rrule);
+  window.open(url, "_blank", "noopener");
+}
+
+function downloadSavingsICS(id) {
+  var g = state.savings.find(function (x) { return x.id === id; });
+  if (!g || !g.remindDate) { toast("Quỹ tiết kiệm này chưa có ngày nhắc nạp!", "err"); return; }
+  var dtStart = formatIcsLocalDt(g.remindDate, g.remindTime || "20:00", 0);
+  var dtEnd = formatIcsLocalDt(g.remindDate, g.remindTime || "20:00", 1);
+  var trigger = g.remindBeforeHours > 0 ? ("-PT" + g.remindBeforeHours + "H") : "-PT5M";
+  var remain = Math.max(0, g.target - g.saved);
+  var summary = "Nạp quỹ tiết kiệm: " + g.name + (g.plannedAmount > 0 ? (" (" + fmtVND(g.plannedAmount) + ")") : "");
+  var desc = "Mục tiêu: " + fmtVND(g.target) + " | Đã nạp: " + fmtVND(g.saved) + " | Còn thiếu: " + fmtVND(remain) + (g.note ? " - " + g.note : "");
+  var lines = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SoTienNo//Offline//VI", "BEGIN:VEVENT",
+    "UID:sav-" + g.id + "@sotienno.local", "DTSTAMP:" + formatIcsUtcStamp(),
+    "DTSTART:" + dtStart, "DTEND:" + dtEnd,
+    "SUMMARY:" + summary,
+    "DESCRIPTION:" + desc,
+    recurrenceToRrule(g.recurrence),
+    "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + summary, "TRIGGER:" + trigger, "END:VALARM",
+    "END:VEVENT", "END:VCALENDAR"
+  ].filter(Boolean).join("\r\n");
+  downloadBlob("\uFEFF" + lines, "nhac_quy_" + stripAccent(g.name).replace(/[^a-zA-Z0-9]+/g, "_").toLowerCase() + ".ics", "text/calendar;charset=utf-8;");
+  toast("Đã tải lịch nhắc nạp quỹ (.ics)!", "ok");
+}
+
+function openSavingsGoogleCalendar(id) {
+  var g = state.savings.find(function (x) { return x.id === id; });
+  if (!g || !g.remindDate) { toast("Quỹ tiết kiệm này chưa có ngày nhắc nạp!", "err"); return; }
+  var remain = Math.max(0, g.target - g.saved);
+  var title = "Nạp quỹ tiết kiệm: " + g.name + (g.plannedAmount > 0 ? (" (" + fmtVND(g.plannedAmount) + ")") : "");
+  var desc = "Mục tiêu: " + fmtVND(g.target) + " | Còn thiếu: " + fmtVND(remain) + (g.note ? " - " + g.note : "");
+  openGoogleCalendarUrl(title, desc, g.remindDate, g.remindTime || "20:00", g.recurrence);
 }
 
 function uiDepositSavings(id, rawOverride) {
@@ -2634,13 +3317,27 @@ function uiSaveEditSavings(id) {
   if (!g) return;
   var r = parseMoneyExpression(document.getElementById("savEdTar_" + id).value, state.settings);
   if (!r.ok || Math.abs(r.value) <= 0) { setInlineError("savEdErr_" + id, r.error || "Mục tiêu phải > 0"); return; }
+  var plRaw = (document.getElementById("savEdPlan_" + id) || {}).value || "";
+  var plAmt = 0;
+  if (plRaw.trim() && plRaw.trim() !== "0") {
+    var rp = parseMoneyExpression(plRaw, state.settings);
+    if (!rp.ok) { setInlineError("savEdErr_" + id, "Tiền mỗi kỳ: " + rp.error); return; }
+    plAmt = Math.round(Math.abs(rp.value));
+  }
   var nm = document.getElementById("savEdName_" + id).value.trim();
   if (nm) g.name = nm;
   g.target = Math.round(Math.abs(r.value));
   g.targetDate = document.getElementById("savEdDate_" + id).value || "";
+  g.remindDate = (document.getElementById("savEdRemDate_" + id) || {}).value || "";
+  g.remindTime = (document.getElementById("savEdRemTime_" + id) || {}).value || "20:00";
+  g.recurrence = (document.getElementById("savEdRec_" + id) || {}).value || "none";
+  g.remindBeforeHours = Number((document.getElementById("savEdRemBefore_" + id) || {}).value || 0);
+  g.plannedAmount = plAmt;
+  delete alertedOverdueIds["sav_" + g.id];
+  delete snoozedUntil["sav_" + g.id];
   openSavEditId = null;
   saveState(); renderAll();
-  toast("Đã cập nhật mục tiêu tiết kiệm!", "ok");
+  toast("Đã cập nhật mục tiêu & lịch nhắc nạp quỹ!", "ok");
 }
 
 function deleteSavingsById(id) {
@@ -2689,16 +3386,33 @@ function renderSavings() {
         '<button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="uiWithdrawSavings(\'' + g.id + '\')">Xác nhận rút</button>' +
         '<button type="button" class="btn btn-soft btn-sm" onclick="openSavWithdrawId=null;renderSavings();">Đóng</button></div></div>';
     } else if (openSavEditId === g.id) {
-      extra = '<div class="pay-box"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">Sửa mục tiêu</div>' +
-        '<input id="savEdName_' + g.id + '" class="input" value="' + esc(g.name) + '" style="margin-bottom:6px;">' +
-        '<input id="savEdTar_' + g.id + '" class="input input-money" value="' + g.target + '" oninput="updatePreview(\'savEdTar_' + g.id + '\',\'savEdPv_' + g.id + '\',\'savEdErr_' + g.id + '\',\'teal\')">' +
+      extra = '<div class="pay-box"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">Sửa mục tiêu &amp; Lịch nhắc nạp quỹ</div>' +
+        '<input id="savEdName_' + g.id + '" class="input" value="' + esc(g.name) + '" placeholder="Tên mục tiêu" style="margin-bottom:6px;">' +
+        '<input id="savEdTar_' + g.id + '" class="input input-money" value="' + g.target + '" placeholder="Số tiền mục tiêu" oninput="updatePreview(\'savEdTar_' + g.id + '\',\'savEdPv_' + g.id + '\',\'savEdErr_' + g.id + '\',\'teal\')">' +
         '<div id="savEdPv_' + g.id + '" class="live-preview teal hidden" style="margin-top:4px;"></div>' +
         '<div id="savEdErr_' + g.id + '" class="inline-error hidden"></div>' +
-        '<input type="date" id="savEdDate_' + g.id + '" class="input" value="' + esc(g.targetDate) + '" style="margin-top:6px;">' +
+        '<div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-top:8px;">Ngày đích hoàn thành</div>' +
+        '<input type="date" id="savEdDate_' + g.id + '" class="input" value="' + esc(g.targetDate) + '" style="margin-top:4px;">' +
+        '<div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-top:8px;">Đồng hồ nhắc nạp quỹ (Ngày · Giờ)</div>' +
+        '<div class="field-row" style="margin-top:4px;"><input type="date" id="savEdRemDate_' + g.id + '" class="input" value="' + esc(g.remindDate) + '"><input type="time" id="savEdRemTime_' + g.id + '" class="input" value="' + esc(g.remindTime || "20:00") + '"></div>' +
+        '<div class="field-row" style="margin-top:6px;"><select id="savEdRec_' + g.id + '" class="select">' +
+        '<option value="none"' + (g.recurrence === "none" ? " selected" : "") + '>Một lần</option>' +
+        '<option value="daily"' + (g.recurrence === "daily" ? " selected" : "") + '>Hàng ngày</option>' +
+        '<option value="weekly"' + (g.recurrence === "weekly" ? " selected" : "") + '>Hàng tuần</option>' +
+        '<option value="monthly"' + (g.recurrence === "monthly" ? " selected" : "") + '>Hàng tháng</option></select>' +
+        '<select id="savEdRemBefore_' + g.id + '" class="select">' +
+        '<option value="0"' + (g.remindBeforeHours === 0 ? " selected" : "") + '>Đúng giờ (0h)</option>' +
+        '<option value="2"' + (g.remindBeforeHours === 2 ? " selected" : "") + '>Trước 2 giờ</option>' +
+        '<option value="24"' + (g.remindBeforeHours === 24 ? " selected" : "") + '>Trước 1 ngày</option></select></div>' +
+        '<input id="savEdPlan_' + g.id + '" class="input" value="' + (g.plannedAmount > 0 ? g.plannedAmount : '') + '" placeholder="Tiền dự kiến mỗi kỳ (VD: 500k)" style="margin-top:6px;">' +
         '<div style="display:flex;gap:6px;margin-top:8px;">' +
         '<button type="button" class="btn btn-teal btn-sm" style="flex:1;" onclick="uiSaveEditSavings(\'' + g.id + '\')">Lưu thay đổi</button>' +
         '<button type="button" class="btn btn-soft btn-sm" onclick="openSavEditId=null;renderSavings();">Đóng</button></div></div>';
     }
+
+    var savCd = (!done && g.remindDate) ? computeSavingsCountdown(g, Date.now()) : null;
+    var recLabelMap = { daily: "Hàng ngày", weekly: "Hàng tuần", monthly: "Hàng tháng" };
+    var recPill = recLabelMap[g.recurrence] ? ('<span>' + recLabelMap[g.recurrence] + '</span>') : '';
 
     var histHtml = "";
     if (g.history && g.history.length) {
@@ -2715,8 +3429,12 @@ function renderSavings() {
       '<div class="meta-pills">' +
       (done ? '<span class="done-pill">🎉 Hoàn thành mục tiêu!' + (excess > 0 ? ' (+' + fmtVND(excess) + ' vượt mục tiêu)' : '') + '</span>' : '') +
       (g.targetDate ? '<span class="due">Đích ' + fmtDate(g.targetDate) + '</span>' : '') +
+      (g.remindDate && !done ? '<span class="due">Nhắc ' + fmtDate(g.remindDate) + ' • ' + esc(g.remindTime || "20:00") + '</span>' : '') +
+      recPill +
+      (g.plannedAmount > 0 && !done ? '<span>Mỗi kỳ ' + fmtVND(g.plannedAmount) + '</span>' : '') +
       paceHtml + '</div></div>' +
       '<button type="button" id="' + bid + '" class="btn btn-soft-red btn-xs" onclick="armedAction(\'' + bid + '\', function(){deleteSavingsById(\'' + g.id + '\');}, \'Xóa?\')">✕</button></div>' +
+      (savCd ? '<div><span data-countdown-savings-id="' + g.id + '" class="' + savCd.cls + '">' + savCd.text + '</span></div>' : '') +
       '<div class="sav-tri">' +
       '<div class="sav-tri-cell"><div class="lbl">Mục tiêu</div><div class="val tabular">' + fmtVND(g.target) + '</div></div>' +
       '<div class="sav-tri-cell"><div class="lbl">Đã nạp</div><div class="val tabular text-teal">' + fmtVND(g.saved) + '</div></div>' +
@@ -2729,13 +3447,17 @@ function renderSavings() {
       '<div id="savAddPv_' + g.id + '" class="live-preview hidden" style="margin-top:4px;"></div>' +
       '<div id="savAddErr_' + g.id + '" class="inline-error hidden"></div>' +
       '<div class="chip-row">' +
+      (g.plannedAmount > 0 && !done ? '<button type="button" class="chip" style="color:var(--teal-dark);border-color:var(--teal-border);" onclick="uiDepositSavings(\'' + g.id + '\',\'' + g.plannedAmount + '\')">+' + fmtVND(g.plannedAmount) + ' (kỳ này)</button>' : '') +
       '<button type="button" class="chip" onclick="uiDepositSavings(\'' + g.id + '\',\'100k\')">+100k</button>' +
       '<button type="button" class="chip" onclick="uiDepositSavings(\'' + g.id + '\',\'500k\')">+500k</button>' +
       '<button type="button" class="chip" onclick="uiDepositSavings(\'' + g.id + '\',\'1tr\')">+1tr</button>' +
       (!done ? '<button type="button" class="chip" style="color:var(--teal-dark);border-color:var(--teal-border);" onclick="uiDepositSavings(\'' + g.id + '\',\'' + remain + '\')">Đóng đủ (' + fmtVND(remain) + ')</button>' : '') +
       '</div></div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-      '<button type="button" class="btn btn-soft btn-sm" onclick="openSavEditId=(openSavEditId===\'' + g.id + '\'?null:\'' + g.id + '\');openSavWithdrawId=null;renderSavings();">Sửa mục tiêu</button>' +
+      '<button type="button" class="btn btn-soft btn-sm" onclick="openSavEditId=(openSavEditId===\'' + g.id + '\'?null:\'' + g.id + '\');openSavWithdrawId=null;renderSavings();">Sửa &amp; Hẹn giờ</button>' +
+      (!done && g.remindDate ? '<button type="button" class="btn btn-soft-primary btn-sm" onclick="downloadSavingsICS(\'' + g.id + '\')">Tải lịch (.ics)</button>' : '') +
+      (!done && g.remindDate ? '<button type="button" class="btn btn-soft-teal btn-sm" onclick="openSavingsGoogleCalendar(\'' + g.id + '\')">+ Google Calendar</button>' : '') +
+      (!done && g.remindDate && g.recurrence && g.recurrence !== "none" ? '<button type="button" class="btn btn-soft-amber btn-sm" onclick="uiAdvanceSavingsPeriod(\'' + g.id + '\')">Chuyển kỳ sau</button>' : '') +
       (g.saved > 0 ? '<button type="button" class="btn btn-soft-amber btn-sm" onclick="openSavWithdrawId=(openSavWithdrawId===\'' + g.id + '\'?null:\'' + g.id + '\');openSavEditId=null;renderSavings();">Rút bớt</button>' : '') +
       '</div>' + extra + histHtml + '</div>';
   }).join("");
@@ -2782,21 +3504,29 @@ function uiAdvancePeriod(id) {
 function downloadDebtICS(id) {
   var d = state.debts.find(function (x) { return x.id === id; });
   if (!d || !d.dueDate) { toast("Khoản nợ này chưa có ngày đến hạn!", "err"); return; }
-  var p = d.dueDate.split("-"), tp = (d.dueTime || "09:00").split(":");
-  var dtStart = p[0] + p[1] + p[2] + "T" + pad2(Number(tp[0]) || 9) + pad2(Number(tp[1]) || 0) + "00";
-  var dtEnd = p[0] + p[1] + p[2] + "T" + pad2(Math.min(23, (Number(tp[0]) || 9) + 1)) + pad2(Number(tp[1]) || 0) + "00";
+  var dtStart = formatIcsLocalDt(d.dueDate, d.dueTime || "09:00", 0);
+  var dtEnd = formatIcsLocalDt(d.dueDate, d.dueTime || "09:00", 1);
   var trigger = d.remindBeforeHours > 0 ? ("-PT" + d.remindBeforeHours + "H") : "-PT5M";
   var lines = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SoTienNo//Offline//VI", "BEGIN:VEVENT",
-    "UID:debt-" + d.id + "@sotienno.local", "DTSTART:" + dtStart, "DTEND:" + dtEnd,
+    "UID:debt-" + d.id + "@sotienno.local", "DTSTAMP:" + formatIcsUtcStamp(),
+    "DTSTART:" + dtStart, "DTEND:" + dtEnd,
     "SUMMARY:Đóng tiền trả nợ: " + d.name + " (" + fmtNegVND(d.remaining) + ")",
     "DESCRIPTION:Dư nợ: " + fmtVND(d.remaining) + (d.note ? " - " + d.note : ""),
-    d.recurrence === "monthly" ? "RRULE:FREQ=MONTHLY" : "",
+    recurrenceToRrule(d.recurrence),
     "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Nhắc đóng tiền trả nợ " + d.name, "TRIGGER:" + trigger, "END:VALARM",
     "END:VEVENT", "END:VCALENDAR"
   ].filter(Boolean).join("\r\n");
   downloadBlob("\uFEFF" + lines, "nhac_no_" + stripAccent(d.name).replace(/[^a-zA-Z0-9]+/g, "_").toLowerCase() + ".ics", "text/calendar;charset=utf-8;");
   toast("Đã tải lịch nhắc (.ics)!", "ok");
+}
+
+function openDebtGoogleCalendar(id) {
+  var d = state.debts.find(function (x) { return x.id === id; });
+  if (!d || !d.dueDate) { toast("Khoản nợ này chưa có ngày đến hạn!", "err"); return; }
+  var title = "Đóng tiền trả nợ: " + d.name + " (" + fmtNegVND(d.remaining) + ")";
+  var desc = "Dư nợ còn lại: " + fmtVND(d.remaining) + (d.note ? " - " + d.note : "");
+  openGoogleCalendarUrl(title, desc, d.dueDate, d.dueTime || "09:00", d.recurrence);
 }
 
 function togglePayBox(id) { openPayDebtId = openPayDebtId === id ? null : id; openEditDebtId = null; renderDebts(); }
@@ -2824,7 +3554,7 @@ function confirmEditDebt(id) {
   d.dueTime = document.getElementById("editDueTime_" + id).value || "09:00";
   d.recurrence = document.getElementById("editRec_" + id).value;
   d.remindBeforeHours = Number(document.getElementById("editRemind_" + id).value);
-  delete alertedOverdueIds[d.id]; delete snoozedUntil[d.id];
+  delete alertedOverdueIds["debt_" + d.id]; delete snoozedUntil["debt_" + d.id];
   openEditDebtId = null; saveState(); renderAll();
   toast("Đã cập nhật khoản nợ & giờ nhắc!", "ok");
 }
@@ -2860,7 +3590,7 @@ function renderDebts() {
         '<div id="editPv_' + d.id + '" class="live-preview debt hidden" style="margin-top:4px;"></div>' +
         '<div id="editErr_' + d.id + '" class="inline-error hidden"></div>' +
         '<div class="field-row" style="margin-top:8px;"><input type="date" id="editDueDate_' + d.id + '" class="input" value="' + esc(d.dueDate) + '"><input type="time" id="editDueTime_' + d.id + '" class="input" value="' + esc(d.dueTime || "09:00") + '"></div>' +
-        '<div class="field-row" style="margin-top:6px;"><select id="editRec_' + d.id + '" class="select"><option value="once"' + (d.recurrence === "once" ? " selected" : "") + '>Một lần</option><option value="monthly"' + (d.recurrence === "monthly" ? " selected" : "") + '>Hàng tháng</option></select>' +
+        '<div class="field-row" style="margin-top:6px;"><select id="editRec_' + d.id + '" class="select"><option value="once"' + (d.recurrence === "once" ? " selected" : "") + '>Một lần</option><option value="weekly"' + (d.recurrence === "weekly" ? " selected" : "") + '>Hàng tuần</option><option value="monthly"' + (d.recurrence === "monthly" ? " selected" : "") + '>Hàng tháng</option></select>' +
         '<select id="editRemind_' + d.id + '" class="select"><option value="0"' + (d.remindBeforeHours === 0 ? " selected" : "") + '>Đúng giờ</option><option value="24"' + (d.remindBeforeHours === 24 ? " selected" : "") + '>Trước 1 ngày</option><option value="72"' + (d.remindBeforeHours === 72 ? " selected" : "") + '>Trước 3 ngày</option></select></div>' +
         '<div style="display:flex;gap:6px;margin-top:8px;"><button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="confirmEditDebt(\'' + d.id + '\')">Lưu thay đổi</button>' +
         '<button type="button" class="btn btn-soft btn-sm" onclick="toggleEditDebtBox(null)">Đóng</button></div></div>';
@@ -2880,7 +3610,7 @@ function renderDebts() {
       '<div class="meta-pills">' +
       (d.monthlyInterestRate > 0 ? '<span class="rate">Lãi ' + d.monthlyInterestRate + '%/tháng</span>' : '') +
       (d.dueDate ? '<span class="due">Hạn ' + fmtDate(d.dueDate) + ' • ' + esc(d.dueTime || "09:00") + '</span>' : '') +
-      (d.recurrence === "monthly" ? '<span>Hàng tháng</span>' : '') + '</div></div>' +
+      (d.recurrence === "weekly" ? '<span>Hàng tuần</span>' : d.recurrence === "monthly" ? '<span>Hàng tháng</span>' : '') + '</div></div>' +
       '<button type="button" id="' + bid + '" class="btn btn-soft-red btn-xs" onclick="armedAction(\'' + bid + '\', function(){deleteDebtById(\'' + d.id + '\');}, \'Xóa?\')">✕</button></div>' +
       (cd ? '<div><span data-countdown-debt-id="' + d.id + '" class="' + cd.cls + '">' + cd.text + '</span></div>' : '') +
       '<div style="display:flex;justify-content:space-between;align-items:baseline;">' +
@@ -2892,7 +3622,8 @@ function renderDebts() {
       (!done ? '<button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="togglePayBox(\'' + d.id + '\')">Trả nợ</button>' : '') +
       '<button type="button" class="btn btn-soft btn-sm" onclick="toggleEditDebtBox(\'' + d.id + '\')">Chỉnh giờ nhắc</button>' +
       (!done && d.dueDate ? '<button type="button" class="btn btn-soft-primary btn-sm" onclick="downloadDebtICS(\'' + d.id + '\')">Tải lịch (.ics)</button>' : '') +
-      (!done && d.recurrence === "monthly" && d.dueDate ? '<button type="button" class="btn btn-soft-amber btn-sm" onclick="uiAdvancePeriod(\'' + d.id + '\')">Chuyển kỳ sau</button>' : '') +
+      (!done && d.dueDate ? '<button type="button" class="btn btn-soft-teal btn-sm" onclick="openDebtGoogleCalendar(\'' + d.id + '\')">+ Google Calendar</button>' : '') +
+      (!done && (d.recurrence === "monthly" || d.recurrence === "weekly") && d.dueDate ? '<button type="button" class="btn btn-soft-amber btn-sm" onclick="uiAdvancePeriod(\'' + d.id + '\')">Chuyển kỳ sau</button>' : '') +
       '</div>' + extra + payHistHtml + '</div>';
   }
 
@@ -3040,7 +3771,7 @@ function exportCSV() {
 
 function resetAllData() {
   state.initialCapital = 0; state.transactions = []; state.debts = []; state.savings = []; state.calcHistory = [];
-  saveState(); renderAll(); toast("Đã xóa toàn bộ dữ liệu.");
+  activeSpikeAlert = null; saveState(); renderAll(); toast("Đã xóa toàn bộ dữ liệu.");
 }
 
 
@@ -3424,14 +4155,24 @@ function commitAiDraftItems() {
   if (!aiDraftItems.length) return;
   var savedCount = 0;
   var errs = [];
+  var lastSpikeHit = null;
   for (var i = 0; i < aiDraftItems.length; i++) {
     var it = aiDraftItems[i];
     if (it.kind === "expense" || it.kind === "income") {
-      state.transactions.unshift({
+      var prevBalAi = computeTotals(state).cashBalance;
+      var aiTx = {
         id: genId(), type: it.kind, amount: it.amount,
         category: it.category, note: it.note,
-        txDate: it.txDate, createdAt: new Date().toISOString(), debtId: "", savingsId: ""
-      });
+        txDate: it.txDate, createdAt: new Date().toISOString(), debtId: "", savingsId: "", spikeReasons: []
+      };
+      state.transactions.unshift(aiTx);
+      var spAi = evaluateSpendingSpike(state, aiTx, prevBalAi);
+      if (spAi.triggered) {
+        aiTx.spikeReasons = spAi.reasons.slice();
+        if (!lastSpikeHit || aiTx.amount >= lastSpikeHit.tx.amount) {
+          lastSpikeHit = { tx: aiTx, evalRes: spAi };
+        }
+      }
       savedCount++;
     } else if (it.kind === "debt_repay") {
       var rRes = it.targetId === "__auto__"
@@ -3462,7 +4203,11 @@ function commitAiDraftItems() {
     updateQuickPreview();
     saveState();
     renderAll();
-    toast("Đã lưu " + savedCount + " mục từ AI Gemini!" + (errs.length ? " (Bỏ qua " + errs.length + " mục lỗi)" : ""), "ok");
+    if (lastSpikeHit) {
+      triggerSpikeNotification(lastSpikeHit.tx, lastSpikeHit.evalRes);
+    } else {
+      toast("Đã lưu " + savedCount + " mục từ AI Gemini!" + (errs.length ? " (Bỏ qua " + errs.length + " mục lỗi)" : ""), "ok");
+    }
   } else if (errs.length) {
     setInlineError("quickError", errs.join(" · "));
   }
@@ -3475,6 +4220,22 @@ function syncSettingsUI() {
   document.getElementById("cfgLit").value = String(state.settings.litValue);
   document.getElementById("cfgXi").value = String(state.settings.xiValue);
   document.getElementById("cfgSound").checked = Boolean(state.settings.soundEnabled);
+  var en = document.getElementById("cfgSpikeEnabled");
+  if (en) en.checked = Boolean(state.settings.spikeAlertEnabled);
+  var fx = document.getElementById("cfgSpikeFixed");
+  if (fx) fx.value = state.settings.spikeFixedLimit > 0 ? String(state.settings.spikeFixedLimit) : "0";
+  var dy = document.getElementById("cfgSpikeDaily");
+  if (dy) dy.value = state.settings.spikeDailyLimit > 0 ? String(state.settings.spikeDailyLimit) : "0";
+  var ml = document.getElementById("cfgSpikeMult");
+  if (ml) ml.value = String(state.settings.spikeMultiplier);
+  var bp = document.getElementById("cfgSpikeBalPct");
+  if (bp) bp.value = String(state.settings.spikeBalancePct);
+  var pill = document.getElementById("spikeStatusPill");
+  if (pill) {
+    var on = Boolean(state.settings.spikeAlertEnabled);
+    pill.className = "pill-badge" + (on ? "" : " warn");
+    pill.innerHTML = '<span class="pill-dot"></span>' + (on ? ("Đang bật" + (state.settings.spikeFixedLimit > 0 ? (" • ≥ " + fmtVND(state.settings.spikeFixedLimit)) : "")) : "Đang tắt");
+  }
 }
 
 function renderAll() {
@@ -3510,8 +4271,11 @@ window.addEventListener("DOMContentLoaded", function () {
   document.getElementById("debtAmount").addEventListener("input", function () { updatePreview("debtAmount", "debtPreview", "debtError", "debt"); });
   document.getElementById("savTarget").addEventListener("input", function () { updatePreview("savTarget", "savTargetPreview", "savTargetError", "teal"); });
   document.getElementById("savInitial").addEventListener("input", function () { updatePreview("savInitial", "savInitialPreview", "", ""); });
+  document.getElementById("savPlanned").addEventListener("input", function () { updatePreview("savPlanned", "savPlannedPreview", "", ""); });
   document.getElementById("simBudget").addEventListener("input", function () { updatePreview("simBudget", "simPreview", "", ""); renderSimulator(); });
   document.getElementById("calcInput").addEventListener("input", runCalc);
+  document.getElementById("cfgSpikeFixed").addEventListener("input", function () { updatePreview("cfgSpikeFixed", "cfgSpikeFixedPv", "cfgSpikeError", ""); });
+  document.getElementById("cfgSpikeDaily").addEventListener("input", function () { updatePreview("cfgSpikeDaily", "cfgSpikeDailyPv", "cfgSpikeError", ""); });
 
   setTxType("expense");
   renderAll();
